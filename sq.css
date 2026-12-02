@@ -1,0 +1,214 @@
+:root{--paper:#ffffff;--hills-ink:#1e1b17;--hills-body:#4e483f;--hills-muted:#6b6459;--hills-rule:#e8e4df;--hills-teal:#0093ad;--hills-teal-deep:#006175;--hills-roll-tint:#c2e6ec;--hills-roll-ink:#084e5c;--hills-mint:#e6f4f7;--hills-lilac:#f5eff6;--hills-lilac-ink:#4c4670;--hills-pink:#ef4e9c;--hills-cream:#fdf3e1;--hills-gold:#eaa23b;--hills-tag:#f3c173;--hills-bronze:#9c6216;--schwa-ink:#15181d;--schwa-gray:#66686b;--schwa-zebra:#f6f7f8;--schwa-rule:#cdd0d0;--schwa-teal:#007c89;--schwa-orange:#d9481e;--schwa-cream:#fff1ea;--schwa-yellow:#fff6d6;
+--space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-6:24px;--page-margin:48px;--radius-pill:999px;--radius-panel:10px;--radius-card:6px;--radius-chip:2px;
+--font-hills-display:"Baloo 2","Nunito",system-ui,sans-serif;--font-hills-body:"Nunito",system-ui,sans-serif;--font-schwa-sans:"Liberation Sans",Arimo,Arial,Helvetica,sans-serif;--font-schwa-mono:"DejaVu Sans Mono",Menlo,Consolas,monospace}
+@font-face{font-family:"Baloo 2";font-weight:700;src:url(fonts/baloo-2-700.woff2) format("woff2")}
+@font-face{font-family:"Baloo 2";font-weight:800;src:url(fonts/baloo-2-800.woff2) format("woff2")}
+@font-face{font-family:"Nunito";font-weight:400;src:url(fonts/nunito-400.woff2) format("woff2")}
+@font-face{font-family:"Nunito";font-weight:700;src:url(fonts/nunito-700.woff2) format("woff2")}
+@font-face{font-family:"Nunito";font-weight:800;src:url(fonts/nunito-800.woff2) format("woff2")}
+@font-face{font-family:"Liberation Sans";font-weight:400;src:url(fonts/LiberationSans-Regular.ttf) format("truetype")}
+@font-face{font-family:"Liberation Sans";font-weight:700;src:url(fonts/LiberationSans-Bold.ttf) format("truetype")}
+@font-face{font-family:"DejaVu Sans Mono";font-weight:400;src:url(fonts/DejaVuSansMono.ttf) format("truetype")}
+@font-face{font-family:"DejaVu Sans Mono";font-weight:700;src:url(fonts/DejaVuSansMono-Bold.ttf) format("truetype")}
+/* ===== SLK Daily Side Quests bundle.css (from the design system, unchanged) ===== */
+
+/* SLK Daily Side Quests — shared print styles for both levels.
+   .sq-hills = Magical Hills of Alveolar Ridge (younger level)
+   .sq-schwa = Alveolar Ridge High / SCHWA Field Office 47 (older level)
+   Every page is US Letter on white paper. */
+
+@page { size: letter; margin: 0; }
+@media print { body { margin: 0; } .sq-page { box-shadow: none; } }
+
+.sq-page {
+  width: 816px; min-height: 1056px; box-sizing: border-box;
+  padding: var(--page-margin); background: var(--paper);
+  display: flex; flex-direction: column; gap: var(--space-3);
+  position: relative; -webkit-print-color-adjust: exact; print-color-adjust: exact;
+}
+.sq-page * { box-sizing: border-box; }
+.sq-spacer { flex: 1; }
+
+/* ---------- Magical Hills ---------- */
+.sq-hills { font-family: var(--font-hills-body); color: var(--hills-body); }
+.sq-hills .tag {
+  position: absolute; top: 0; right: var(--page-margin);
+  background: var(--hills-tag); color: var(--hills-ink);
+  font: 800 10.5px/1 var(--font-hills-body); padding: 7px 14px 8px;
+  border-radius: 0 0 var(--space-3) var(--space-3);
+}
+.sq-hills .eyebrow {
+  display: flex; align-items: center; gap: var(--space-3);
+  font: 800 10.5px/14px var(--font-hills-body); letter-spacing: .16em; text-transform: uppercase;
+  color: var(--hills-teal-deep); margin-top: 0;
+}
+.sq-hills .eyebrow::after { content: ""; flex: 1; height: 1px; background: var(--hills-rule); }
+.sq-hills .title-row { display: flex; align-items: center; gap: var(--space-3); }
+.sq-hills .title-row svg { width: 34px; height: 34px; flex: none; }
+.sq-hills h1 { margin: 0; font: 800 30px/34px var(--font-hills-display); color: var(--hills-ink); }
+.sq-hills h1 small { font: 700 17px/22px var(--font-hills-display); color: var(--hills-teal); margin-left: var(--space-2); }
+.sq-hills h2 { margin: 0 0 var(--space-2); font: 700 17px/22px var(--font-hills-display); color: var(--hills-ink); }
+.sq-hills p { margin: 0; font-size: 13px; line-height: 19px; }
+
+.sq-hills .speech {
+  background: var(--hills-lilac); color: var(--hills-lilac-ink);
+  border-radius: var(--radius-panel); padding: var(--space-3);
+  font-size: 13px; line-height: 19px;
+}
+.sq-hills .speech b { font-weight: 800; }
+.sq-hills .speech.with-art { display: flex; gap: var(--space-3); align-items: center; }
+.sq-hills .speech.with-art img { width: 64px; flex: none; mix-blend-mode: multiply; }
+.sq-hills .note {
+  background: var(--hills-mint); border-radius: var(--radius-panel); padding: var(--space-3);
+  font-size: 11.5px; line-height: 16px;
+}
+.sq-hills .note b:first-child { display: block; font-size: 9.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--hills-teal-deep); margin-bottom: 2px; }
+
+.sq-hills .loop { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.sq-hills .loop li { display: flex; gap: var(--space-2); align-items: flex-start; font-size: 13px; line-height: 18px; }
+.sq-hills .loop li > span {
+  flex: none; width: 22px; height: 22px; border-radius: var(--radius-pill);
+  background: var(--hills-teal-deep); color: var(--paper); font: 800 12px/22px var(--font-hills-body); text-align: center;
+}
+.sq-hills .loop b { color: var(--hills-ink); }
+
+.sq-hills table.d20 { width: 100%; border-collapse: collapse; }
+.sq-hills .d20 th {
+  font: 800 9.5px/12px var(--font-hills-body); letter-spacing: .1em; text-transform: uppercase;
+  color: var(--hills-teal-deep); text-align: left; padding: 0 var(--space-2) var(--space-2); border-bottom: 2px solid var(--hills-teal-deep);
+}
+.sq-hills .d20 th:last-child, .sq-hills .d20 td:last-child { text-align: right; }
+.sq-hills .d20 td { padding: 0 var(--space-2); border-bottom: 1px solid var(--hills-rule); font-size: 12.5px; line-height: 16px; vertical-align: middle; }
+.sq-hills .d20 td:first-child { width: 36px; padding-left: var(--space-1); }
+.sq-hills .roll {
+  display: inline-block; width: 19px; height: 19px; border-radius: var(--radius-pill);
+  background: var(--hills-roll-tint); color: var(--hills-roll-ink); font: 800 10px/19px var(--font-hills-body); text-align: center;
+}
+.sq-hills .pill {
+  display: inline-block; min-width: 38px; padding: 0 var(--space-2); border-radius: var(--radius-pill);
+  background: var(--hills-teal); color: var(--paper); font: 800 11px/16px var(--font-hills-body); text-align: center;
+}
+.sq-hills .d20 tr.legendary td { background: var(--hills-cream); border-bottom: 0; }
+.sq-hills .d20 tr.legendary .roll { background: var(--hills-gold); color: var(--hills-ink); }
+.sq-hills .d20 tr.legendary .pill { background: var(--hills-bronze); }
+.sq-hills .legend-word { font-weight: 800; color: var(--hills-bronze); letter-spacing: .04em; }
+
+.sq-hills .gold {
+  display: flex; align-items: center; gap: var(--space-2);
+  border-top: 2px dashed var(--hills-tag); padding-top: var(--space-2);
+  font-size: 12.5px; line-height: 17px; color: var(--hills-ink);
+}
+.sq-hills .gold b { font-weight: 800; }
+.sq-hills .gold .coin { flex: none; width: 22px; height: 22px; }
+.sq-hills .foot { display: flex; justify-content: space-between; border-top: 1px solid var(--hills-rule); padding-top: var(--space-2); font-size: 9.5px; color: var(--hills-muted); }
+
+/* ---------- SCHWA Field Office ---------- */
+.sq-schwa { font-family: var(--font-schwa-sans); color: var(--schwa-ink); padding-top: 0; }
+.sq-schwa .bar {
+  margin: 0 calc(-1 * var(--page-margin)); padding: 7px var(--page-margin);
+  background: var(--schwa-ink); color: var(--paper);
+  display: flex; justify-content: space-between; align-items: center;
+  font: 700 10px/13px var(--font-schwa-mono); letter-spacing: .1em; text-transform: uppercase;
+}
+.sq-schwa .bar i { font-style: normal; color: var(--hills-tag); }
+.sq-schwa .bar .office { background: var(--schwa-teal); padding: 3px 8px; border-radius: var(--radius-chip); }
+.sq-schwa .eyebrow { margin-top: var(--space-2); font: 700 10px/13px var(--font-schwa-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--schwa-orange); }
+.sq-schwa .title-row { display: flex; justify-content: space-between; align-items: flex-end; gap: var(--space-4); }
+.sq-schwa h1 { margin: 0; font: 700 40px/38px var(--font-schwa-sans); text-transform: uppercase; letter-spacing: -.01em; }
+.sq-schwa .title-row svg { width: 46px; height: 46px; flex: none; }
+.sq-schwa .title-row img.lu { width: 84px; flex: none; margin-bottom: -4px; }
+.sq-schwa h2 { margin: 0 0 var(--space-2); font: 700 15px/19px var(--font-schwa-sans); text-transform: uppercase; }
+.sq-schwa p { margin: 0; font-size: 13px; line-height: 19px; }
+.sq-schwa .lead { display: flex; gap: var(--space-2); align-items: center; font-size: 13px; }
+.sq-schwa .lead svg { width: 22px; height: 22px; flex: none; }
+
+.sq-schwa .card {
+  border: 2px solid var(--schwa-ink); border-radius: var(--radius-card); padding: var(--space-3);
+  box-shadow: 0 3px 0 var(--schwa-teal);
+}
+.sq-schwa .label { font: 700 9px/12px var(--font-schwa-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--schwa-orange); margin-bottom: var(--space-1); }
+.sq-schwa .loop { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; counter-reset: s; }
+.sq-schwa .loop li { display: flex; gap: var(--space-2); font-size: 13px; line-height: 18px; }
+.sq-schwa .loop li > span { flex: none; font: 700 13px/18px var(--font-schwa-mono); color: var(--schwa-teal); width: 22px; }
+.sq-schwa .quote { background: var(--schwa-zebra); border-radius: var(--radius-card); padding: var(--space-2) var(--space-3); font-size: 13px; line-height: 19px; }
+.sq-schwa .quote b { font: 700 9px/12px var(--font-schwa-mono); letter-spacing: .12em; display: block; color: var(--schwa-gray); margin-bottom: 2px; }
+
+.sq-schwa table.d20 { width: 100%; border-collapse: collapse; }
+.sq-schwa .d20 th {
+  background: var(--schwa-ink); color: var(--paper); text-align: left;
+  font: 700 9.5px/12px var(--font-schwa-mono); letter-spacing: .1em; text-transform: uppercase; padding: 5px var(--space-2);
+}
+.sq-schwa .d20 td { padding: 1px var(--space-2); border-bottom: 1px solid var(--schwa-rule); font-size: 12.5px; line-height: 17px; vertical-align: middle; }
+.sq-schwa .d20 tr:nth-child(even) td { background: var(--schwa-zebra); }
+.sq-schwa .d20 td.n { width: 40px; text-align: center; font: 700 16px/17px var(--font-schwa-sans); color: var(--schwa-teal); }
+.sq-schwa .d20 td.r { width: 96px; color: var(--schwa-gray); font-size: 11.5px; }
+.sq-schwa .d20 tr.bonus td { background: var(--schwa-cream); border-bottom: 2px solid var(--schwa-orange); }
+.sq-schwa .d20 tr.bonus td.n { color: var(--schwa-orange); }
+.sq-schwa .chip { display: inline-block; font: 700 9px/12px var(--font-schwa-mono); letter-spacing: .1em; padding: 2px 5px; border-radius: var(--radius-chip); background: var(--schwa-orange); color: var(--paper); margin-right: var(--space-1); vertical-align: 1px; }
+
+.sq-schwa .meter { display: grid; grid-template-columns: repeat(12, 1fr); gap: 4px; }
+.sq-schwa .meter span { height: 22px; border: 1.5px solid var(--schwa-ink); border-radius: var(--radius-chip); background: var(--paper); font: 400 8px/19px var(--font-schwa-mono); color: var(--schwa-rule); text-align: center; }
+
+.sq-schwa .gold {
+  background: var(--schwa-cream); border: 2px solid var(--schwa-ink); border-radius: var(--radius-card);
+  padding: var(--space-2) var(--space-3); display: flex; gap: var(--space-2); align-items: center; font-size: 12.5px; line-height: 17px;
+}
+.sq-schwa .gold .stamp { font: 700 10px/13px var(--font-schwa-mono); letter-spacing: .1em; color: var(--schwa-orange); border: 2px solid var(--schwa-orange); border-radius: var(--radius-chip); padding: 2px 6px; white-space: nowrap; }
+.sq-schwa .foot { display: flex; justify-content: space-between; border-top: 1px solid var(--schwa-ink); padding-top: var(--space-2); font: 400 9.5px/12px var(--font-schwa-mono); letter-spacing: .08em; color: var(--schwa-gray); text-transform: uppercase; }
+
+/* ---------- Added for real pages: Word of the Week box, page-2 header, roomy tables ---------- */
+@media print{.sq-page{height:1056px;overflow:hidden;break-after:page}.sq-page:last-child{break-after:auto}}
+/* word of the week */
+.sq-hills .word{border:1.5px solid var(--hills-teal-deep);border-radius:var(--radius-panel);padding:8px 12px;display:flex;gap:14px;align-items:center}
+.sq-hills .word .w{flex:none;text-align:center}
+.sq-hills .word .w small{display:block;font:800 8.5px/11px var(--font-hills-body);letter-spacing:.14em;text-transform:uppercase;color:var(--hills-teal-deep)}
+.sq-hills .word .w b{display:block;font:800 26px/28px var(--font-hills-display);color:var(--hills-ink)}
+.sq-hills .word .w span{display:inline-block;margin-top:2px;background:var(--hills-roll-tint);color:var(--hills-roll-ink);border-radius:var(--radius-pill);padding:1px 8px;font:800 10.5px/16px var(--font-hills-body)}
+.sq-hills .word p{font-size:12.5px;line-height:17px}
+.sq-schwa .word{border:2px solid var(--schwa-ink);border-radius:var(--radius-card);padding:8px 12px}
+.sq-schwa .word .top{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.sq-schwa .word .top b{font:700 22px/24px var(--font-schwa-sans)}
+.sq-schwa .word .top i{font:700 12px var(--font-schwa-mono);font-style:normal;color:var(--schwa-teal)}
+.sq-schwa .word .top em{font:400 10px var(--font-schwa-mono);font-style:normal;color:var(--schwa-gray);letter-spacing:.06em}
+.sq-schwa .word p{font-size:12.5px;line-height:17px;margin-top:2px}
+.sq-schwa .word p.lu{color:var(--schwa-gray);font-style:italic}
+.sq-schwa .word .label{margin:0}
+/* page 2 compact header */
+.sq-hills .p2{display:flex;align-items:center;gap:10px}
+.sq-hills .p2 h1{font-size:24px;line-height:28px}
+.sq-schwa .p2 h1{font-size:28px;line-height:30px}
+.pg{font:700 9px var(--font-hills-body);letter-spacing:.12em;text-transform:uppercase;color:var(--hills-muted)}
+.sq-schwa .pg{font-family:var(--font-schwa-mono);color:var(--schwa-gray)}
+/* roomier rows on table pages */
+.roomy.sq-hills .d20 td{padding:3px 8px;line-height:17px;font-size:13px}
+.roomy.sq-schwa .d20 td{padding:3px 8px;font-size:13px}
+.sq-hills .d20 td.cat,.sq-schwa .d20 td.cat{font-weight:800;color:var(--hills-teal-deep);font-size:11px;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
+.sq-schwa .d20 td.cat{font:700 10.5px var(--font-schwa-mono);color:var(--schwa-teal);font-weight:700}
+.sq-hills .d20 th.c, .sq-hills .d20 td.c{text-align:left !important}
+.sq-hills table.d20.tl td:last-child,.sq-hills table.d20.tl th:last-child{text-align:left}
+.blank{display:inline-block;min-width:170px;border-bottom:1.5px solid var(--hills-ink);height:24px;vertical-align:bottom}
+.sq-schwa .blank{border-color:var(--schwa-ink);background:var(--schwa-yellow)}
+.small{font-size:11.5px !important;line-height:16px !important}
+.sq-schwa .note2{font-size:11.5px;line-height:16px;color:var(--schwa-gray)}
+.sq-schwa .note2 b{color:var(--schwa-ink)}
+
+/* ---------- Story starter (opens every side quest) ---------- */
+.sq-hills .story{display:flex;gap:14px;align-items:flex-start;background:var(--hills-lilac);border-radius:var(--radius-panel);padding:12px 14px;color:var(--hills-lilac-ink);font-size:13px;line-height:19px}
+.sq-hills .story img{width:74px;flex:none;mix-blend-mode:multiply}
+.sq-hills .story .word{background:var(--paper);margin:8px 0}
+.sq-hills .story p{font-size:13px;line-height:19px}
+.sq-schwa .story{background:var(--schwa-zebra);border-radius:var(--radius-card);padding:10px 14px;font-size:13px;line-height:19px}
+.sq-schwa .story .label{display:block}
+.sq-schwa .story .word{background:var(--paper);margin:8px 0}
+.loop.row{grid-template-columns:repeat(3,1fr);gap:12px}
+
+/* ---------- Sentence strips (younger) and check boxes (older) ---------- */
+/* sentence strips (younger level): touch each dot, read the sentence aloud */
+.strip{display:flex;align-items:flex-end;flex-wrap:nowrap;gap:14px;border:2px solid var(--hills-ink);border-radius:var(--radius-pill);padding:12px 28px 10px;font:800 22px/1 var(--font-hills-body);color:var(--hills-ink);width:max-content;max-width:100%}
+.strip .w{display:flex;flex-direction:column;align-items:center;gap:8px;white-space:nowrap}
+.strip .w::after{content:"";width:9px;height:9px;border-radius:50%;border:2px solid var(--hills-teal-deep)}
+.strip .slot{display:flex;flex-direction:column;align-items:center;gap:8px}
+.strip .slot span{border:2px dashed var(--hills-teal-deep);border-radius:10px;min-width:120px;padding:0 12px;height:32px;display:flex;align-items:center;justify-content:center;font:800 11px var(--font-hills-body);letter-spacing:.08em;color:var(--hills-teal-deep);text-transform:uppercase}
+.strip .slot::after{content:"";width:9px;height:9px;border-radius:50%;border:2px solid var(--hills-teal-deep)}
+.check{display:inline-block;width:16px;height:16px;border:1.8px solid var(--schwa-ink);border-radius:2px;vertical-align:-3px;margin-right:5px;background:#fff}
+.circ{display:inline-block;border:1.4px solid var(--schwa-rule);border-radius:999px;padding:1px 7px;margin-left:3px;font:700 9px var(--font-schwa-mono);letter-spacing:.06em;color:var(--schwa-gray)}

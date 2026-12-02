@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Print Out a Practice Page</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Color+Emoji&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="sq.css">
+<style>
+/* VOICE: warm, playful workshop for busy SLPs; the printed page is the hero
+   IDEA: a quest-giver's forge — pick a skill, get a printable spell page
+   PICTURE: the live Letter-size page preview, always visible, large
+   COLOUR and TYPE: SLK Daily Side Quests design system (sq.css): hills-* / schwa-* tokens, Baloo 2 + Nunito, Liberation Sans + DejaVu Mono
+   LAYOUT: form column left, page preview right; stacks below 900px */
+:root{color-scheme:light dark;--bg:light-dark(#eef5f4,#0f1b1b);--panel:light-dark(#ffffff,#172626);--ink:light-dark(#14302f,#e4f1ef);--soft:light-dark(#4d6b69,#9dbbb8);--line:light-dark(#cfe0de,#2a4241);--teal:light-dark(#006175,#5cc3d6);--coral:#d9481e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+.top{background:var(--teal);color:#fff;padding:22px max(5vw,16px)}
+.top h1{margin:0;font:800 clamp(28px,4vw,40px)/1.05 "Baloo 2",sans-serif;text-wrap:balance}
+.top p{margin:6px 0 0;opacity:.92}
+.wrap{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:28px;padding:28px max(5vw,16px);max-width:1240px;margin:auto;align-items:start}
+@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px}
+.step{display:none}.step.on{display:block}
+label.f{display:block;font-weight:700;margin:0 0 4px}
+.help{color:var(--soft);font-size:14px;margin:0 0 8px}
+.help .eg{display:block;margin-top:4px;font-style:italic}
+textarea,input[type=text]{width:100%;font:16px/1.4 Nunito,sans-serif;padding:12px;border-radius:10px;border:1.5px solid var(--line);background:transparent;color:var(--ink)}
+textarea{min-height:92px;resize:vertical}
+textarea:focus,input:focus,button:focus-visible,.opt:focus-within{outline:3px solid var(--coral);outline-offset:2px}
+.styles{display:grid;gap:10px;margin:8px 0 18px}
+.opt{display:flex;gap:12px;align-items:flex-start;border:1.5px solid var(--line);border-radius:12px;padding:12px;cursor:pointer}
+.opt input{margin-top:5px;width:18px;height:18px;accent-color:var(--coral)}
+.opt b{display:block}.opt span{color:var(--soft);font-size:14px}
+.opt:has(input:checked){border-color:var(--teal);background:color-mix(in srgb,var(--teal) 10%,transparent)}
+button{font:700 16px Nunito,sans-serif;min-height:44px;padding:10px 18px;border-radius:10px;border:0;cursor:pointer}
+.go{background:var(--coral);color:#fff;width:100%}
+.ghost{background:transparent;color:var(--teal);border:1.5px solid var(--line)}
+button:disabled{opacity:.55;cursor:wait}
+.q{font-size:18px;font-weight:700;margin:0 0 12px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.chip{background:transparent;border:1.5px solid var(--line);color:var(--ink);font-weight:400;text-align:left}
+.chip.sel{border-color:var(--coral);background:color-mix(in srgb,var(--coral) 12%,transparent)}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.row>*{flex:1 1 140px}
+.msg{margin-top:12px;font-size:14px;color:var(--soft);min-height:1.4em}
+.msg.err{color:var(--coral)}
+.cur{display:block;margin-top:16px;padding:14px 16px;border-radius:12px;border:1.5px solid var(--teal);background:color-mix(in srgb,var(--teal) 8%,transparent);color:var(--ink);text-decoration:none}
+.cur[hidden]{display:none}
+.cur small{display:block;font-weight:800;font-size:12px;color:var(--teal)}
+.cur b{display:block;font:800 19px/1.2 "Baloo 2",sans-serif;margin:2px 0 4px}
+.cur p{margin:0;font-size:14.5px;line-height:1.45}
+.cur span{display:inline-block;margin-top:8px;font-weight:800;color:var(--teal);text-decoration:underline}
+.cur:hover span,.cur:focus-visible span{color:var(--coral)}
+.pvhead{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:10px;flex-wrap:wrap}
+.pvhead b{font:800 18px "Baloo 2",sans-serif}.pvhead span{font-size:13px;color:var(--soft)}
+.pv{position:relative;width:100%;border-radius:6px;overflow:hidden;box-shadow:0 14px 40px rgba(10,40,40,.22)}
+.pv>.sq-page{position:absolute;top:0;left:0;transform-origin:0 0}
+#cap{position:fixed;left:-12000px;top:0}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:r .8s linear infinite;vertical-align:-2px;margin-right:6px}
+@keyframes r{to{transform:rotate(1turn)}}
+@media (prefers-reduced-motion:reduce){.spin{animation:none}}
+
+/* ---------- printable page: built on the SLK Daily Side Quests design system (sq.css) ---------- */
+.sq-page{height:1056px;overflow:hidden;color-scheme:light}
+.ic{font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;line-height:1;font-weight:400}
+.wp-main{flex:1;overflow:hidden;display:flex;flex-direction:column;gap:calc(14px*var(--s,1))}
+.sec .hw{margin:-4px 0 6px;font-size:calc(12.5px*var(--s,1));line-height:1.35}
+.grid{display:grid;grid-template-columns:repeat(var(--cols,4),1fr);gap:calc(8px*var(--s,1))}
+.gc{border-radius:var(--radius-panel);padding:calc(8px*var(--s,1)) 6px calc(7px*var(--s,1));text-align:center}
+.gc .ic{font-size:calc(36px*var(--s,1))}
+.gc .t{font-weight:800;font-size:calc(17px*var(--s,1));line-height:1.15;margin-top:4px}
+.gc .h{font-size:calc(11px*var(--s,1));line-height:1.2}
+.dots{display:flex;justify-content:center;gap:6px;margin-top:6px}
+.dots i{display:block;width:calc(12px*var(--s,1));height:calc(12px*var(--s,1))}
+.lst.two{display:grid;grid-template-columns:1fr 1fr;column-gap:18px}
+.li{display:flex;align-items:center;gap:12px;padding:calc(5px*var(--s,1)) 8px}
+.li .ic{font-size:calc(26px*var(--s,1));width:calc(38px*var(--s,1));text-align:center;flex:none}
+.li .t{flex:1;font-size:calc(16px*var(--s,1));line-height:1.3}
+.li .dots{margin:0}
+.seq{display:grid;grid-template-columns:repeat(var(--n,4),1fr);gap:8px}
+.sp{border-radius:var(--radius-panel);padding:8px;text-align:center}
+.sp .lb{font-size:calc(12px*var(--s,1));padding:2px 0;margin-bottom:6px}
+.sp .ic{font-size:calc(32px*var(--s,1));letter-spacing:2px}
+.sp .t{font-size:calc(13.5px*var(--s,1));line-height:1.3;margin-top:5px}
+.frame{border-radius:var(--radius-panel);padding:calc(10px*var(--s,1)) 14px;font-size:calc(21px*var(--s,1));text-align:center;margin-bottom:8px}
+.ex{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.ex>span{padding:4px 12px;font-size:calc(14.5px*var(--s,1))}
+.sc{display:grid;grid-template-columns:repeat(var(--n,2),1fr);gap:10px}
+.scc{border-radius:var(--radius-panel);padding:10px;display:flex;gap:10px;align-items:flex-start}
+.scc .ic{font-size:calc(32px*var(--s,1))}
+.scc .t{font-size:calc(14px*var(--s,1));line-height:1.35}
+.scc .qq{font-weight:700;margin-top:4px;font-size:calc(13.5px*var(--s,1))}
+.gt{flex:none;width:230px}
+.gt .ln{height:30px;margin-top:3px}
+/* Magical Hills */
+.sq-hills .story img{width:80px}
+.sq-hills .gt small{display:block;font:800 9.5px/12px var(--font-hills-body);letter-spacing:.12em;text-transform:uppercase;color:var(--hills-teal-deep)}
+.sq-hills .gt .ln{border-bottom:2px solid var(--hills-ink)}
+.sq-hills .gc,.sq-hills .sp,.sq-hills .scc{border:1.5px solid var(--hills-roll-tint)}
+.sq-hills .gc .t,.sq-hills .li .t,.sq-hills .frame{color:var(--hills-ink)}
+.sq-hills .gc .h{color:var(--hills-muted)}
+.sq-hills .dots i{border:2px solid var(--hills-teal-deep);border-radius:50%}
+.sq-hills .li{border-bottom:1px solid var(--hills-rule)}
+.sq-hills .sp .lb{background:var(--hills-roll-tint);color:var(--hills-roll-ink);border-radius:var(--radius-pill);font-weight:800}
+.sq-hills .frame{border:2px solid var(--hills-ink);border-radius:var(--radius-pill);font:800 calc(21px*var(--s,1))/1.3 var(--font-hills-body)}
+.sq-hills .ex>span{border:1.5px solid var(--hills-teal-deep);border-radius:var(--radius-pill);color:var(--hills-ink)}
+.sq-hills .scc .qq{color:var(--hills-teal-deep)}
+.sq-hills .gold .url{color:var(--hills-teal-deep);font-weight:800;text-decoration:underline}
+/* SCHWA */
+.sq-schwa h1{font-size:34px;line-height:36px}
+.sq-schwa .gt .label{margin:0}
+.sq-schwa .gt .ln{border-bottom:2px solid var(--schwa-ink);background:var(--schwa-yellow)}
+.sq-schwa .gc,.sq-schwa .sp,.sq-schwa .scc,.sq-schwa .frame{border:2px solid var(--schwa-ink);border-radius:var(--radius-card);box-shadow:0 3px 0 var(--schwa-teal)}
+.sq-schwa .dots i{border:1.8px solid var(--schwa-ink);border-radius:2px}
+.sq-schwa .li{border-bottom:1px solid var(--schwa-rule)}
+.sq-schwa .lst:not(.two) .li:nth-child(odd),.sq-schwa .lst.two .li:nth-child(4n+1),.sq-schwa .lst.two .li:nth-child(4n+2){background:var(--schwa-zebra)}
+.sq-schwa .sp .lb{background:var(--schwa-ink);color:var(--paper);font:700 calc(10px*var(--s,1))/16px var(--font-schwa-mono);letter-spacing:.1em;text-transform:uppercase}
+.sq-schwa .frame{font:700 calc(20px*var(--s,1))/1.3 var(--font-schwa-sans)}
+.sq-schwa .ex>span{border:1.5px solid var(--schwa-teal);border-radius:var(--radius-chip)}
+.sq-schwa .scc .qq{color:var(--schwa-teal)}
+.sq-schwa .gold .stamp{flex:none}
+.sq-schwa .gold .url{color:var(--schwa-teal);font-weight:700;text-decoration:underline}
+.sq-schwa .story .lu{color:var(--schwa-gray);font-style:italic;margin-top:4px}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>Print Out a Practice Page</h1>
+</header>
+
+<div class="wrap">
+  <div class="card">
+    <form id="s1" class="step on">
+      <label class="f" for="skill">Target skill</label>
+      <p class="help">What does this individual need to work on? The more specific you are, the better this will work.<span class="eg">(Examples: a specific sound in sentences, past tense verbs, following 2-step directions, or retelling past events in a logical way)</span></p>
+      <textarea id="skill" required placeholder="e.g., /k/ at the end of words, in phrases"></textarea>
+      <label class="f" style="margin-top:16px">Choose a style</label>
+      <div class="styles">
+        <label class="opt"><input type="radio" name="sty" value="f" checked><div><b>Fantasy themed</b><span>Best for preschool–elementary</span></div></label>
+        <label class="opt"><input type="radio" name="sty" value="t"><div><b>Paranormal high school themed</b><span>Best for tweens and teens</span></div></label>
+      </div>
+      <button class="go" id="b1" type="submit">Next</button>
+      <div class="msg" id="m1"></div>
+    </form>
+
+    <form id="s2" class="step">
+      <p class="q" id="qtext"></p>
+      <div class="chips" id="chips"></div>
+      <label class="f" for="ans">Or type your own answer</label>
+      <input type="text" id="ans" autocomplete="off">
+      <div class="row">
+        <button class="ghost" type="button" id="back">Back</button>
+        <button class="go" id="b2" type="submit">Make my page</button>
+      </div>
+      <div class="msg" id="m2"></div>
+    </form>
+
+    <div id="s3" class="step">
+      <p class="q">Your page is ready.</p>
+      <p class="help">This worksheet was created by AI. There may be errors or things may not look quite right. Please check it over before using! Feel free to click &ldquo;Request an Edit&rdquo; to tell it what to change. Or, click &ldquo;New page&rdquo; and try asking for it in a different way.</p>
+      <button class="go" id="dl" type="button">Download PDF</button>
+      <div class="row">
+        <button class="ghost" type="button" id="again" aria-expanded="false" aria-controls="editbox">Request an edit</button>
+        <button class="ghost" type="button" id="fresh">New page</button>
+      </div>
+      <form id="editbox" hidden style="margin-top:14px">
+        <label class="f" for="edit">What should be different?</label>
+        <p class="help">For example: “use words with S at the end instead,” “make the sentences shorter,” “swap ‘saw’ for a different word,” or “add more sentences about school.”</p>
+        <textarea id="edit" required></textarea>
+        <div class="row"><button class="go" id="b4" type="submit">Update my page</button></div>
+      </form>
+      <div class="msg" id="m3"></div>
+      <a class="cur" id="cur" hidden target="_blank" rel="noopener" href="#">
+        <small>Want the full program?</small>
+        <b id="curname"></b>
+        <p>We also have a full curriculum on <strong id="curname2"></strong>. It includes a step-by-step therapy program that teaches this skill from start to finish.</p>
+        <span>Click here to view that curriculum →</span>
+      </a>
+    </div>
+  </div>
+
+  <section>
+    <div class="pvhead"><b>Page preview</b><span id="pvnote">Sample page: /s/ at the start of words</span></div>
+    <div class="pv" id="pv"></div>
+  </section>
+</div>
+<div id="cap" aria-hidden="true"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+{
+// For a self-hosted copy (GitHub Pages), set this to your Vercel function URL.
+const API_ENDPOINT = "https://words-of-power-builder.vercel.app/api/generate"; // <-- must match your Vercel URL
+const HUB_URL = "https://hub.speechandlanguagekids.com/spaces/25701717";
+
+const CURRICULA = [{"id": "early", "name": "Early Interactions", "desc": "Basic social engagement and responding", "url": "https://hub.speechandlanguagekids.com/posts/therapy-curriculums-early-interactions-curriculum"}, {"id": "firstwords", "name": "First Words", "desc": "Teach children to say their first individual words and short phrases", "url": "https://hub.speechandlanguagekids.com/posts/therapy-curriculums-first-words-curriculum-for-analytic-language-processors"}, {"id": "echolalia", "name": "Shaping Echolalia", "desc": "For gestalt language processors (GLPs) and children learning language through echolalia", "url": "https://hub.speechandlanguagekids.com/posts/therapy-curriculums-shaping-echolalia-curriculum-for-gestalt-language-processors"}, {"id": "aac", "name": "AAC", "desc": "For those who would benefit from alternative communication methods such as sign language, pictures, or speech devices", "url": "https://hub.speechandlanguagekids.com/posts/therapy-curriculums-augmentative-alternative-communication-aac-curriculum"}, {"id": "artic", "name": "Articulation", "desc": "Work on specific speech sounds", "url": "https://hub.speechandlanguagekids.com/posts/therapy-curriculums-articulation-curriculum"}, {"id": "phonology", "name": "Phonology", "desc": "Work on error patterns (phonological processes)", "url": "https://hub.speechandlanguagekids.com/posts/therapy-curriculums-phonology-curriculum"}, {"id": "motor", "name": "Motor Speech", "desc": "Work on motor planning for speech sounds", "url": "https://hub.speechandlanguagekids.com/posts/therapy-curriculums-motor-speech-curriculum"}, {"id": "mumbling", "name": "Mumbling", "desc": "Improve clarity for children who mumble or slur their speech", "url": "https://hub.speechandlanguagekids.com/posts/therapy-curriculums-mumbling-curriculum"}, {"id": "directions", "name": "Following Directions", "desc": "Understanding and following multi-step directions", "url": "https://hub.speechandlanguagekids.com/posts/therapy-curriculums-following-directions-curriculum"}, {"id": "questions", "name": "Asking & Answering Questions", "desc": "Yes/no and wh- questions through academic conversation", "url": "https://hub.speechandlanguagekids.com/posts/therapy-curriculums-asking-and-answering-questions-curriculum"}, {"id": "sequencing", "name": "Sequencing & Retelling", "desc": "Retelling events and narratives with clear structure", "url": "https://hub.speechandlanguagekids.com/posts/therapy-curriculums-sequencing-and-retelling-curriculum"}, {"id": "grammar", "name": "Grammar / Syntax", "desc": "Grammatically correct sentences through complex structures", "url": "https://hub.speechandlanguagekids.com/posts/therapy-curriculums-grammarsyntax-curriculum"}, {"id": "literacy", "name": "Language for Literacy", "desc": "Phonological awareness, narrative structure, and critical thinking language skills", "url": "https://hub.speechandlanguagekids.com/posts/therapy-curriculums-foundations-for-literacy-curriculum"}, {"id": "abstract", "name": "Abstract Language", "desc": "Figurative language, idioms, similes, metaphors, and inferencing", "url": "https://hub.speechandlanguagekids.com/posts/therapy-curriculums-abstract-language-curriculum"}, {"id": "vocab", "name": "Vocabulary", "desc": "Building and applying functional and academic vocabulary", "url": "https://hub.speechandlanguagekids.com/posts/therapy-curriculums-vocabulary-curriculum"}, {"id": "social-awareness", "name": "Social Awareness & Interaction", "desc": "Responding to others, understanding perspectives, and engaging socially", "url": "https://hub.speechandlanguagekids.com/posts/therapy-curriculums-social-awareness-and-interaction-curriculum"}, {"id": "self-reg", "name": "Emotional Regulation & Self-Advocacy", "desc": "Communicating needs, regulating emotions, and advocating for yourself", "url": "https://hub.speechandlanguagekids.com/posts/therapy-curriculums-emotional-regulation-self-advocacy-curriculum"}, {"id": "convo", "name": "Conversational Skills", "desc": "Initiating, maintaining, and navigating different types of conversations", "url": "https://hub.speechandlanguagekids.com/posts/therapy-curriculums-conversational-skills-curriculum"}, {"id": "mutism", "name": "Selective Mutism", "desc": "For individuals who can speak in some situations but refuse to in others", "url": "https://hub.speechandlanguagekids.com/posts/therapy-curriculums-selective-mutism-curriculum"}, {"id": "fluency-found", "name": "Foundations for Fluency", "desc": "Coordinating breath with speech and addressing emotional reactions to stuttering", "url": "https://hub.speechandlanguagekids.com/posts/therapy-curriculums-foundations-for-fluency-curriculum"}, {"id": "stutter", "name": "Stuttering", "desc": "For individuals with repetitions, prolongations, blocks, and other stuttering-like disfluencies", "url": "https://hub.speechandlanguagekids.com/posts/therapy-curriculums-stuttering-curriculum"}, {"id": "clutter", "name": "Cluttering", "desc": "For individuals who speak rapidly with disorganized and difficult to understand speech", "url": "https://hub.speechandlanguagekids.com/posts/therapy-curriculums-cluttering-curriculum"}, {"id": "wordfind", "name": "Word Finding / Word Retrieval", "desc": "For individuals who struggle to think of the right word or who hesitate, pause, or say the wrong thing", "url": "https://hub.speechandlanguagekids.com/posts/therapy-curriculums-word-findingword-retrieval-curriculum"}, {"id": "voice-found", "name": "Foundations of Healthy Voice Use", "desc": "Improving vocal hygiene, reducing vocal strain, and developing breath support", "url": "https://hub.speechandlanguagekids.com/posts/therapy-curriculums-foundations-of-healthy-voice-use-curriculum"}, {"id": "voice-therapy", "name": "Voice Therapy", "desc": "Improving vocal quality due to strain, tension, or inefficient voice use", "url": "https://hub.speechandlanguagekids.com/posts/therapy-curriculums-voice-curriculum"}, {"id": "resonance", "name": "Resonance (Nasality)", "desc": "Addressing hypernasality or nasal emission", "url": "https://hub.speechandlanguagekids.com/posts/therapy-curriculums-resonance-nasality-curriculum"}, {"id": "prosody", "name": "Prosody", "desc": "Improving use of pitch, volume, and rate", "url": "https://hub.speechandlanguagekids.com/posts/therapy-curriculums-prosody-curriculum"}, {"id": "core-language", "name": "Core Language Program", "desc": "Cycles Approach that teaches all areas of oral language (vocabulary, grammar, following directions, questions, sequencing) over 16 lessons; best when several language skills are targeted at once", "url": "https://hub.speechandlanguagekids.com/spaces/21123060"}];
+
+const THEME = {
+  f:{title:"My Words of Power",
+     age:"the Magical Hills of Alveolar Ridge, a cozy fantasy world with Buttercup the Speech Gnome (players are 'heroes', about ages 4–10)",
+     story:"Buttercup the Speech Gnome knows a secret about the Magical Hills of Alveolar Ridge: the magic here lives inside words. The more you practice your words, the stronger your magic grows. These are your words of power, hero. Keep them close on your quest!",
+     steps:[["Take this page","on your quest."],["When it’s time to roll,","practice your words of power a few times."],["Roll the d20","and see what happens next!"]],
+     ctaH:"You’re ready for your first quest, hero!",ctaP:"Head to the Quests page in the SLK Hub to download it:"},
+  t:{title:"My Language Models for Lu",
+     age:"Alveolar Ridge High, where teen agents of SCHWA (the Society for Curious Happenings & Weird Anomalies) work with Lu, a glitchy AI (players are 'agents', about ages 10–18; dry, funny, never babyish)",
+     story:"Lu is the AI who runs Field Office 47, SCHWA’s secret base. Forty years ago, Lu’s language database got scrambled, and you’re the agent assigned to rebuild it. Everything on this page is training data: each time you demonstrate it, Lu learns from you.",
+     lu:"“Fair warning: this skill takes practice for anyone, human or AI. I once said ‘forty-seven pickles’ for a whole week.”",
+     steps:[["Keep this file","on you during every mission."],["When the mission calls for a roll,","practice your skill a few times while Lu watches."],["Roll the d20.","Lu logs every word you give it."]],
+     ctaH:"Training data loaded. You’re cleared for your first mission.",ctaP:"Download it from the Quests page in the SLK Hub:"}
+};
+
+const SAMPLE = {style:"f",data:{skill_label:"S sound at the start of words",sections:[
+ {type:"grid",title:"Spell Words",how:"Say each word 3 times. Touch a dot each time!",items:[
+  {icon:"☀️",text:"sun"},{icon:"🧦",text:"sock"},{icon:"🦭",text:"seal"},{icon:"🧼",text:"soap"},{icon:"🥪",text:"sandwich"},
+  {icon:"🍲",text:"soup"},{icon:"⛵",text:"sail"},{icon:"🪚",text:"saw"},{icon:"6️⃣",text:"six"},{icon:"🛋️",text:"sofa"},
+  {icon:"🦢",text:"swan"},{icon:"🪑",text:"seat"},{icon:"🏖️",text:"sand"},{icon:"🌱",text:"seed"},{icon:"🥫",text:"sauce"}]},
+ {type:"list",title:"Spell Sentences",how:"Read or repeat each one. Make the S sound strong!",items:[
+  {icon:"🦭",text:"The seal sits in the sun."},{icon:"🧦",text:"I see six socks."},
+  {icon:"🍲",text:"Sam sips his soup."},{icon:"🧼",text:"The soap is in the sink."},
+  {icon:"⛵",text:"The sail is so big!"},{icon:"🏖️",text:"Sit in the sand."},
+  {icon:"🛋️",text:"Sit on the soft sofa."},{icon:"🌱",text:"Plant a seed in the soil."}]}]}};
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pips = n => `<div class="dots">${"<i></i>".repeat(n)}</div>`;
+
+function secHTML(s){
+  const items = Array.isArray(s.items)?s.items:[];
+  let body="";
+  if(s.type==="grid"){
+    const cols = items.length>=13?5:items.length<=6?3:4;
+    body=`<div class="grid" style="--cols:${cols}">${items.map(i=>`<div class="gc"><div class="ic">${esc(i.icon)}</div><div class="t">${esc(i.text)}</div>${i.hint?`<div class="h">${esc(i.hint)}</div>`:""}${pips(3)}</div>`).join("")}</div>`;
+  }else if(s.type==="sequence"){
+    body=`<div class="seq" style="--n:${Math.min(items.length,4)||1}">${items.slice(0,4).map(i=>`<div class="sp"><div class="lb">${esc(i.label)}</div><div class="ic">${esc(i.icon)}</div><div class="t">${esc(i.text)}</div></div>`).join("")}</div>`;
+  }else if(s.type==="frame"){
+    body=`<div class="frame">${esc(s.frame)}</div><div class="ex">${items.map(i=>`<span><span class="ic">${esc(i.icon)}</span> ${esc(i.text)}</span>`).join("")}</div>`;
+  }else if(s.type==="scenario"){
+    body=`<div class="sc" style="--n:${items.length>2?3:items.length||1}">${items.map(i=>`<div class="scc"><div class="ic">${esc(i.icon)}</div><div><div class="t">${esc(i.text)}</div>${i.question?`<div class="qq">${esc(i.question)}</div>`:""}</div></div>`).join("")}</div>`;
+  }else{
+    const two = items.length>5 && items.every(i=>String(i.text||"").length<=42);
+    body=`<div class="${two?"lst two":"lst"}">${items.map(i=>`<div class="li"><div class="ic">${esc(i.icon)}</div><div class="t">${esc(i.text)}</div>${pips(3)}</div>`).join("")}</div>`;
+  }
+  return `<div class="sec"><h2>${esc(s.title)}</h2>${s.how?`<p class="hw">${esc(s.how)}</p>`:""}${body}</div>`;
+}
+
+const D20 = c => `<svg viewBox="0 0 34 34" aria-hidden="true"><polygon points="17,2 30,9.5 30,24.5 17,32 4,24.5 4,9.5" fill="none" stroke="${c}" stroke-width="2.4" stroke-linejoin="round"/><polygon points="17,8 25,22 9,22" fill="none" stroke="${c}" stroke-width="2" stroke-linejoin="round"/><path d="M17 2v6M30 9.5 25 22M4 9.5 9 22M9 22 4 24.5M25 22l5 2.5M17 32l-8-10M17 32l8-10" stroke="${c}" stroke-width="1.4" fill="none"/></svg>`;
+const COIN = `<svg class="coin" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="9.5" fill="var(--hills-tag)" stroke="var(--hills-bronze)" stroke-width="1.5"/><path d="M11 5.5l1.6 3.4 3.7.4-2.8 2.5.8 3.7L11 13.6l-3.3 1.9.8-3.7-2.8-2.5 3.7-.4z" fill="var(--hills-bronze)"/></svg>`;
+const URLTXT = "hub.speechandlanguagekids.com/spaces/25701717";
+
+function pageHTML(style,d){
+  const T=THEME[style], secs=(d.sections||[]).slice(0,3).map(secHTML).join("");
+  if(style==="f") return `<div class="sq-page sq-hills">
+   <div class="tag">★ Words of Power</div>
+   <div class="eyebrow">Epic Speech Quests · Hero’s page</div>
+   <div class="title-row" style="justify-content:space-between;align-items:flex-end"><div class="title-row">${D20("var(--hills-teal)")}<h1>${esc(T.title)}</h1></div>
+     <div class="gt"><small>Hero’s gamer tag</small><div class="ln"></div></div></div>
+   <div class="story"><img src="art/buttercup-line-art.png" alt="Buttercup the Speech Gnome"><div><p>${esc(T.story)}</p>
+     <p style="margin-top:6px"><b>My words of power:</b> ${esc(d.skill_label)}</p></div></div>
+   <div><h2>How to play</h2><ol class="loop row">${T.steps.map((s,i)=>`<li><span>${i+1}</span><div><b>${esc(s[0])}</b> ${esc(s[1])}</div></li>`).join("")}</ol></div>
+   <div class="wp-main">${secs}</div>
+   <div class="gold">${COIN}<span><b>${esc(T.ctaH)}</b> ${esc(T.ctaP)} <span class="url wp-url">${URLTXT}</span></span></div>
+   <div class="foot"><span>SLK Epic Speech Quests · The Magical Hills of Alveolar Ridge</span><span>speechandlanguagekids.com</span></div></div>`;
+  return `<div class="sq-page sq-schwa">
+   <div class="bar"><span>SCHWA <i>//</i> Training File · Language Models</span><span class="office">Field Office 47</span></div>
+   <div><div class="eyebrow">Agent’s File · Training Data for Lu</div>
+     <div class="title-row"><h1>${esc(T.title)}</h1><img class="lu" src="art/lu-line-art.png" alt="Lu"></div></div>
+   <div style="display:grid;grid-template-columns:1fr 230px;gap:var(--space-4);align-items:end">
+     <div class="lead">${D20("var(--schwa-ink)").replace('<svg','<svg style="width:22px;height:22px"')}<span>Training focus: <b>${esc(d.skill_label)}</b></span></div>
+     <div class="gt"><div class="label">Agent gamer tag</div><div class="ln"></div></div></div>
+   <div style="display:grid;grid-template-columns:1.1fr 1fr;gap:var(--space-4)">
+     <div class="story"><span class="label">The story</span><p>${esc(T.story)}</p><p class="lu">${esc(T.lu)}</p></div>
+     <div><h2>How to play</h2><ol class="loop">${T.steps.map((s,i)=>`<li><span>0${i+1}</span><div><b>${esc(s[0])}</b> ${esc(s[1])}</div></li>`).join("")}</ol></div></div>
+   <div class="wp-main">${secs}</div>
+   <div class="gold"><span class="stamp">CLEARED FOR DUTY</span><span><b>${esc(T.ctaH)}</b> ${esc(T.ctaP)} <span class="url wp-url">${URLTXT}</span></span></div>
+   <div class="foot"><span>Alveolar Ridge High · Language Models for Lu</span><span>SCHWA · Field Office 47</span></div></div>`;
+}
+
+let current = SAMPLE;
+async function render(cur){
+  current = cur;
+  const html = pageHTML(cur.style,cur.data);
+  const cap=$("cap"); cap.innerHTML=html;
+  try{ await document.fonts.ready; }catch(e){}
+  const page=cap.firstElementChild, main=page.querySelector(".wp-main");
+  let s=1; page.style.setProperty("--s",s);
+  while(main.scrollHeight>main.clientHeight+1 && s>0.6){ s=+(s-0.04).toFixed(2); page.style.setProperty("--s",s); }
+  $("pv").innerHTML=html; $("pv").firstElementChild.style.setProperty("--s",s);
+  fit();
+}
+function fit(){
+  const pv=$("pv"), p=pv.firstElementChild; if(!p) return;
+  const k=pv.clientWidth/816; p.style.transform=`scale(${k})`; pv.style.height=(1056*k)+"px";
+}
+const ro=new ResizeObserver(fit); ro.observe($("pv"));
+
+// ---------- AI ----------
+const samplerP = (window.claude && typeof window.claude.use==="function")
+  ? Promise.resolve(window.claude.use("sample")).catch(()=>null) : Promise.resolve(null);
+async function askAI(prompt){
+  const s = await samplerP;
+  if(s){ const r = await s(prompt,{modelTier:"default",cache:false}); return r.text; }
+  if(API_ENDPOINT){
+    const r = await fetch(API_ENDPOINT,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({prompt})});
+    if(!r.ok) throw new Error("The page builder service returned an error ("+r.status+").");
+    return (await r.json()).text;
+  }
+  throw new Error("No AI connection is set up for this copy of the tool.");
+}
+function parseJSON(t){
+  const a=t.indexOf("{"), b=t.lastIndexOf("}");
+  if(a<0||b<a) throw new Error("Couldn't read the response. Please try again.");
+  return JSON.parse(t.slice(a,b+1));
+}
+
+function qPrompt(skill,style){
+  return `You are an expert pediatric speech-language pathologist helping a clinician build a one-page practice sheet for a game-based therapy program (${THEME[style].age}).
+
+The clinician entered this target skill: """${skill}"""
+
+Ask exactly ONE short clarifying question that would most change which practice items you write. Usually this is the level of the skill: for speech sounds, the sound position and level (words, phrases, sentences); for language, the complexity or amount of support (e.g., with sentence frames vs. independent); for directions, the number of steps or concepts; for social or pragmatic skills, the setting and what the individual is working toward. If the skill is already completely specific, ask about something else useful (e.g., the person's interests, or whether they read yet).
+
+Offer 3 or 4 short answer options a busy clinician can tap (each under 8 words).
+Return ONLY JSON, no other text: {"question":"...","options":["...","..."]}. Keep the question under 25 words.`;
+}
+
+function cPrompt(skill,style,q,a,avoid){
+  const teen = style==="t";
+  return `You are an expert speech-language pathologist writing the practice section of a printable one-page "${teen?"My Language Models for Lu":"My Words of Power"}" sheet for Epic Speech Quests, a d20 story game used in speech/language therapy. Setting: ${THEME[style].age}. The player practices these items a few times before each d20 roll in the story.
+
+Target skill: """${skill}"""
+Clarifying question: ${q}
+Clinician's answer: """${a||"(no answer — use a typical, middle level)"}"""
+
+Write practice material that is clinically accurate and ready to use with no edits:
+- Speech sounds: every word truly contains the target sound in the requested position (judge by sound, not spelling); choose common, easy-to-picture words for the age; avoid blends/clusters and other hard sounds near the target unless requested. Sentences use the target sound several times.
+- Language: every model is grammatical, natural, and shows the target structure clearly (bold nothing; plain text).
+- Directions / sequencing / retelling: use concrete, visual content; a short story to retell goes in a "sequence".
+- Social / pragmatic: be neurodiversity-affirming. Respect individuality, avoid coercion, never require eye contact or masking, affirm authentic communication, and frame scenarios as choices the person makes on their own terms (e.g., "What could you say?" not "What should you do?").
+- Fluency: focus on strategies and confident communication, never on "talking right".
+- ${teen?"Teen/tween voice: dry, deadpan, in on the joke; real-life contexts (school, friends, games, phones, jobs, sports, food). Nothing babyish. The player is an agent. Section titles sound like training data, e.g. \"Dataset 1: Words\", \"Training Data: Sentences\".":"Young kid voice: warm, gently silly, short sentences a 5-year-old can follow when read aloud. The player is a hero. Section titles sound magical, e.g. \"Spell Words\", \"Power Sentences\", \"The Story Scroll\"."}
+
+VISUALS: every item gets an "icon": ONE standard emoji that literally shows that item (for a sequence panel, up to 3 emoji). No flags, no skin-tone modifiers, no text. If a word is hard to picture, pick a different word.
+
+FORMAT — it fills one page under a header. Give LOTS of practice: aim for 24–30 practice items in total (more variety = more practice before each roll), in 2–3 sections. Keep every item short so it fits. Section types:
+- "grid": picture word cards. 15 or 20 items {"icon","text"(1–2 words),"hint"(optional, ≤3 words)} (5 per row).
+- "list": sentences or prompts. 8 or 10 items {"icon","text"}. Keep most under 7 words (≤42 characters) so they fit in two columns; never over 12 words.
+- "sequence": a short story or steps to retell/follow. 4 items {"icon","label"(e.g. First/Next/Then/Last),"text"(≤10 words)}. Pair it with a list of extra retell/follow prompts.
+- "frame": a sentence starter with ___ blanks in "frame"(≤10 words), plus 8–10 example items {"icon","text"(≤4 words)} that fit the blank.
+- "scenario": social situations. 3 items {"icon","text"(situation ≤16 words),"question"(≤8 words)}; pair with a list of extra practice items.
+Good combos: speech sounds = grid (words) + list (phrases/sentences); grammar = frame + list; directions = list (directions to follow); retelling = sequence + list; social = scenario + list.
+Each section has "title"(≤4 words) and "how"(≤12 words: a quick direction for the player). Each grid card and list row has 3 ${teen?"check boxes":"dots"} beside it, so a good "how" is like ${teen?"\"Say each one 3 times. Check a box each time.\"":"\"Say each word 3 times. Touch a dot each time!\""}
+Keep writing to a minimum: the player says, points, touches, circles or checks; never ask them to write. Never say "charge up", "reps" or "a set of reps".
+
+Also pick the ONE SLK curriculum that best matches the target skill, from this list (id: name — what it covers):
+${CURRICULA.map(c=>`${c.id}: ${c.name} — ${c.desc}`).join("\n")}
+Put its id in "curriculum_id". Use "core-language" only when several different language areas are targeted at once. If nothing on the list truly fits, use "none".
+
+Also give "skill_label": the skill in ≤7 plain words a ${teen?"teen":"child"} understands (e.g. "S sound at the start of words").
+
+${avoid&&avoid.length?`This is a NEW VERSION. The last page used these items; choose different ones wherever you can (same skill and level): ${avoid.join(" | ")}\n\n`:""}Return ONLY JSON, no other text:
+{"skill_label":"...","curriculum_id":"...","sections":[{"type":"grid","title":"...","how":"...","items":[{"icon":"...","text":"..."}]}]}`;
+}
+
+// ---------- flow ----------
+let skill="", style="f", question="";
+const show = id => { for(const s of ["s1","s2","s3"]) $(s).classList.toggle("on",s===id); };
+const busy = (btn,on,label) => { btn.disabled=on; btn.innerHTML = on?`<span class="spin"></span>${label}`:label; };
+
+$("s1").addEventListener("submit",async e=>{
+  e.preventDefault();
+  skill=$("skill").value.trim(); style=document.querySelector("input[name=sty]:checked").value;
+  if(!skill){ $("m1").textContent="Add a target skill first."; return; }
+  $("m1").className="msg"; $("m1").textContent="";
+  busy($("b1"),true,"Thinking…");
+  try{
+    const r = parseJSON(await askAI(qPrompt(skill,style)));
+    question = String(r.question||"What level should the practice be at?");
+    $("qtext").textContent=question;
+    const opts=(Array.isArray(r.options)?r.options:[]).slice(0,4).map(String);
+    $("chips").innerHTML=opts.map((o,i)=>`<button type="button" class="chip" data-i="${i}">${esc(o)}</button>`).join("");
+    $("chips").querySelectorAll(".chip").forEach((c,i)=>c.addEventListener("click",()=>{
+      $("chips").querySelectorAll(".chip").forEach(x=>x.classList.remove("sel")); c.classList.add("sel"); $("ans").value=opts[i];
+    }));
+    $("ans").value=""; $("m2").textContent=""; show("s2");
+  }catch(err){ $("m1").className="msg err"; $("m1").textContent=err.message||"Something went wrong. Try again."; }
+  busy($("b1"),false,"Next");
+});
+$("back").addEventListener("click",()=>show("s1"));
+
+let lastPage = null;
+function showCurriculum(d){
+  const c = CURRICULA.find(x=>x.id===String(d.curriculum_id||"").trim());
+  const a=$("cur");
+  if(!c){ a.hidden=true; return; }
+  $("curname").textContent=c.name; $("curname2").textContent=c.name; a.href=c.url; a.hidden=false;
+}
+async function build(btnEl,msgEl,label,again){
+  busy(btnEl,true,"Writing your page…"); msgEl.className="msg"; msgEl.textContent="";
+  try{
+    const avoid = again && lastPage ? (lastPage.sections||[]).flatMap(s=>(s.items||[]).map(i=>String(i.text||""))).slice(0,40) : null;
+    const d = parseJSON(await askAI(cPrompt(skill,style,question,$("ans").value.trim(),avoid)));
+    if(!Array.isArray(d.sections)||!d.sections.length) throw new Error("The page came back empty. Please try again.");
+    if(!d.curriculum_id && lastPage) d.curriculum_id=lastPage.curriculum_id;
+    await render({style,data:d}); lastPage=d; showCurriculum(d);
+    $("pvnote").textContent = THEME[style].title;
+    show("s3");
+  }catch(err){ msgEl.className="msg err"; msgEl.textContent=err.message||"Something went wrong. Try again."; }
+  busy(btnEl,false,label);
+}
+$("s2").addEventListener("submit",e=>{ e.preventDefault(); build($("b2"),$("m2"),"Make my page"); });
+$("again").addEventListener("click",()=>{
+  const box=$("editbox"), open=box.hidden; box.hidden=!open; $("again").setAttribute("aria-expanded",String(open));
+  if(open){ $("edit").value=""; $("edit").focus(); }
+});
+function ePrompt(req){
+  return cPrompt(skill,style,question,$("ans").value.trim()) + `
+
+EDIT REQUEST. Here is the current page as JSON:
+${JSON.stringify(lastPage)}
+
+The clinician asked for this change: """${req}"""
+
+Make that change. Keep everything else the same unless the change requires otherwise, and still follow every rule above (clinical accuracy, voice, icons, item counts and lengths so it fits on one page). If the request is about something you can't control (fonts, colors, layout, character art), change nothing and keep the page as is. Return the FULL updated page as JSON only, in the same format.`;
+}
+$("editbox").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const req=$("edit").value.trim(), m=$("m3");
+  if(!req){ m.className="msg err"; m.textContent="Tell it what to change first."; return; }
+  if(!lastPage){ m.className="msg err"; m.textContent="Make a page first, then request an edit."; return; }
+  busy($("b4"),true,"Updating…"); m.className="msg"; m.textContent="";
+  try{
+    const d=parseJSON(await askAI(ePrompt(req)));
+    if(!Array.isArray(d.sections)||!d.sections.length) throw new Error("The page came back empty. Please try again.");
+    if(!d.curriculum_id && lastPage) d.curriculum_id=lastPage.curriculum_id;
+    await render({style,data:d}); lastPage=d; showCurriculum(d);
+    $("editbox").hidden=true; $("again").setAttribute("aria-expanded","false");
+    m.textContent="Page updated. Check it over on the right, or request another edit.";
+  }catch(err){ m.className="msg err"; m.textContent=err.message||"Something went wrong. Try again."; }
+  busy($("b4"),false,"Update my page");
+});
+$("fresh").addEventListener("click",()=>{ $("m3").textContent=""; $("editbox").hidden=true; $("cur").hidden=true; show("s1"); });
+
+// ---------- PDF ----------
+$("dl").addEventListener("click",async()=>{
+  const m=$("m3"); m.className="msg"; m.textContent="Building your PDF…"; $("dl").disabled=true;
+  try{
+    const page=$("cap").firstElementChild;
+    const canvas=await html2canvas(page,{scale:2.5,backgroundColor:"#ffffff",logging:false});
+    const pdf=new window.jspdf.jsPDF({unit:"in",format:"letter"});
+    pdf.addImage(canvas.toDataURL("image/jpeg",0.93),"JPEG",0,0,8.5,11);
+    const pr=page.getBoundingClientRect(), ur=page.querySelector(".wp-url").getBoundingClientRect();
+    pdf.link((ur.left-pr.left)/96,(ur.top-pr.top)/96,ur.width/96,ur.height/96,{url:HUB_URL});
+    const blob=pdf.output("blob");
+    const slug=(current.data.skill_label||"practice").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,40);
+    const filename=(current.style==="t"?"language-models-for-lu-":"words-of-power-")+slug+".pdf";
+    const dls = (window.claude && typeof window.claude.use==="function") ? await Promise.resolve(window.claude.use("downloads")).catch(()=>null) : null;
+    if(dls){ await dls.save({filename,data:blob}); }
+    else{ const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=filename; document.body.appendChild(a); a.click(); a.remove(); }
+    m.textContent="Done! Print it on Letter paper at 100% scale.";
+  }catch(err){ m.className="msg err"; m.textContent="The PDF didn't download"+(err&&err.message?": "+err.message:".")+" Try again."; }
+  $("dl").disabled=false;
+});
+
+render(SAMPLE);
+}
+</script>
+</body>
+</html>
