@@ -435,25 +435,64 @@ $("editbox").addEventListener("submit",async e=>{
 $("fresh").addEventListener("click",()=>{ $("m3").textContent=""; $("editbox").hidden=true; $("cur").hidden=true; show("s1"); });
 
 // ---------- PDF ----------
-$("dl").addEventListener("click",async()=>{
-  const m=$("m3"); m.className="msg"; m.textContent="Building your PDF…"; $("dl").disabled=true;
+async function makePdf(){
+  const page=$("cap").firstElementChild;
+  const canvas=await html2canvas(page,{scale:2.5,backgroundColor:"#ffffff",logging:false});
+  const pdf=new window.jspdf.jsPDF({unit:"in",format:"letter"});
+  pdf.addImage(canvas.toDataURL("image/jpeg",0.93),"JPEG",0,0,8.5,11);
+  const pr=page.getBoundingClientRect(), ur=page.querySelector(".wp-url").getBoundingClientRect();
+  pdf.link((ur.left-pr.left)/96,(ur.top-pr.top)/96,ur.width/96,ur.height/96,{url:HUB_URL});
+  const blob=pdf.output("blob");
+  const slug=(current.data.skill_label||"practice").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,40);
+  return {blob, filename:(current.style==="t"?"language-models-for-lu-":"words-of-power-")+slug+".pdf"};
+}
+const inFrame = (()=>{ try{ return window.self!==window.top; }catch(e){ return true; } })();
+const toB64 = s => btoa(unescape(encodeURIComponent(s))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+const fromB64 = s => decodeURIComponent(escape(atob(s.replace(/-/g,"+").replace(/_/g,"/"))));
+function printLink(){
+  const base = location.href.split("#")[0];
+  return base + "#print=" + toB64(JSON.stringify({style:current.style,data:current.data,skill,question,ans:$("ans").value}));
+}
+async function savePdf(m){
+  m.className="msg"; m.textContent="Building your PDF…"; $("dl").disabled=true;
   try{
-    const page=$("cap").firstElementChild;
-    const canvas=await html2canvas(page,{scale:2.5,backgroundColor:"#ffffff",logging:false});
-    const pdf=new window.jspdf.jsPDF({unit:"in",format:"letter"});
-    pdf.addImage(canvas.toDataURL("image/jpeg",0.93),"JPEG",0,0,8.5,11);
-    const pr=page.getBoundingClientRect(), ur=page.querySelector(".wp-url").getBoundingClientRect();
-    pdf.link((ur.left-pr.left)/96,(ur.top-pr.top)/96,ur.width/96,ur.height/96,{url:HUB_URL});
-    const blob=pdf.output("blob");
-    const slug=(current.data.skill_label||"practice").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,40);
-    const filename=(current.style==="t"?"language-models-for-lu-":"words-of-power-")+slug+".pdf";
+    const {blob,filename}=await makePdf();
     const dls = (window.claude && typeof window.claude.use==="function") ? await Promise.resolve(window.claude.use("downloads")).catch(()=>null) : null;
     if(dls){ await dls.save({filename,data:blob}); }
     else{ const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=filename; document.body.appendChild(a); a.click(); a.remove(); }
     m.textContent="Done! Print it on Letter paper at 100% scale.";
   }catch(err){ m.className="msg err"; m.textContent="The PDF didn't download"+(err&&err.message?": "+err.message:".")+" Try again."; }
   $("dl").disabled=false;
+}
+$("dl").addEventListener("click",async()=>{
+  const m=$("m3");
+  if(!current){ m.className="msg err"; m.textContent="Make a page first."; return; }
+  const viaClaude = window.claude && typeof window.claude.use==="function";
+  if(inFrame && !viaClaude){
+    // Embedded (e.g. in the Hub): downloads are blocked here, so open the page in its own tab, which downloads it.
+    const href=printLink();
+    const a=document.createElement("a"); a.href=href; a.target="_blank"; a.rel="noopener"; document.body.appendChild(a); a.click(); a.remove();
+    m.className="msg"; m.innerHTML='Your PDF is opening in a new tab. If nothing opened, <a target="_blank" rel="noopener">click here to open it</a>.';
+    m.querySelector("a").href=href;
+    return;
+  }
+  savePdf(m);
 });
+// Opened from the embedded tool: rebuild the page from the link and download it.
+(async()=>{
+  const hsh=location.hash;
+  if(!hsh.startsWith("#print=")) return;
+  try{
+    const d=JSON.parse(fromB64(hsh.slice(7)));
+    if(!d||!d.data||!Array.isArray(d.data.sections)) return;
+    style = d.style==="t"?"t":"f"; skill=String(d.skill||""); question=String(d.question||""); $("ans").value=String(d.ans||"");
+    await render({style,data:d.data}); lastPage=d.data; showCurriculum(d.data);
+    $("pvnote").textContent=THEME[style].title; show("s3");
+    try{ history.replaceState(null,"",location.href.split("#")[0]); }catch(e){}
+    await savePdf($("m3"));
+    if(!$("m3").classList.contains("err")) $("m3").textContent="Your PDF downloaded. You can print it, or close this tab and go back to the Hub.";
+  }catch(e){}
+})();
 
 }
 </script>
