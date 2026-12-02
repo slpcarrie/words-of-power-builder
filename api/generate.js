@@ -18,7 +18,7 @@ module.exports = async function handler(req, res) {
   if (req.method !== "POST") return res.status(405).json({ error: "POST only" });
 
   const prompt = req.body && typeof req.body.prompt === "string" ? req.body.prompt : "";
-  if (!prompt || prompt.length > 12000) return res.status(400).json({ error: "Missing or oversized prompt" });
+  if (!prompt || prompt.length > 40000) return res.status(400).json({ error: "Missing or oversized prompt" });
 
   try {
     const r = await fetch("https://api.anthropic.com/v1/messages", {
@@ -30,15 +30,21 @@ module.exports = async function handler(req, res) {
       },
       body: JSON.stringify({
         model: "claude-sonnet-5-5",
-        max_tokens: 3000,
+        max_tokens: 16000,
         messages: [{ role: "user", content: prompt }],
       }),
     });
     const data = await r.json();
     if (!r.ok) return res.status(502).json({ error: data?.error?.message || "Upstream error" });
     const text = (data.content || []).filter(b => b.type === "text").map(b => b.text).join("");
+    if (!text.trim()) {
+      return res.status(502).json({ error: "The AI sent back an empty answer (" + (data.stop_reason || "unknown reason") + "). Please try again." });
+    }
     return res.status(200).json({ text });
   } catch (e) {
     return res.status(500).json({ error: "Server error" });
   }
 };
+
+// Give Claude up to 60 seconds to write a full page.
+module.exports.config = { maxDuration: 60 };
