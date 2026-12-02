@@ -19,8 +19,8 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system
 .top{background:var(--teal);color:#fff;padding:22px max(5vw,16px)}
 .top h1{margin:0;font:800 clamp(24px,3.2vw,32px)/1.1 "Baloo 2",sans-serif;text-wrap:balance}
 .top p{margin:6px 0 0;opacity:.92}
-.wrap{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:28px;padding:28px max(5vw,16px);max-width:1240px;margin:auto;align-items:start}
-@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}}
+.wrap{display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);gap:24px;padding:28px max(5vw,16px);max-width:1240px;margin:auto;align-items:start}
+@media(max-width:760px){.wrap{grid-template-columns:minmax(0,1fr)}}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px}
 .step{display:none}.step.on{display:block}
 label.f{display:block;font-weight:700;margin:0 0 4px}
@@ -54,7 +54,7 @@ button:disabled{opacity:.55;cursor:wait}
 .cur:hover span,.cur:focus-visible span{color:var(--coral)}
 .pvhead{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:10px;flex-wrap:wrap}
 .pvhead b{font:800 18px "Baloo 2",sans-serif}.pvhead span{font-size:13px;color:var(--soft)}
-.pv{position:relative;width:100%;border-radius:6px;overflow:hidden;box-shadow:0 14px 40px rgba(10,40,40,.22)}
+.pv{position:relative;width:100%;max-width:560px;border-radius:6px;overflow:hidden;box-shadow:0 14px 40px rgba(10,40,40,.22)}
 .pv.empty{aspect-ratio:8.5/11;box-shadow:none;border:2px dashed var(--line);display:grid;place-items:center;color:var(--soft);text-align:center;padding:24px}
 .pv.empty p{margin:0}
 .pv>.sq-page{position:absolute;top:0;left:0;transform-origin:0 0}
@@ -295,7 +295,7 @@ async function askAI(prompt){
   if(s){ const r = await s(prompt,{modelTier:"default",cache:false}); return r.text; }
   if(API_ENDPOINT){
     const r = await fetch(API_ENDPOINT,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({prompt})});
-    if(!r.ok) throw new Error("The page builder service returned an error ("+r.status+").");
+    if(!r.ok){ let msg=""; try{ msg=(await r.json()).error||""; }catch(e){} throw new Error(msg || ("The page builder service returned an error ("+r.status+")."));}
     return (await r.json()).text;
   }
   throw new Error("No AI connection is set up for this copy of the tool.");
