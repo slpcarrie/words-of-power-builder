@@ -45,6 +45,13 @@ button:disabled{opacity:.55;cursor:wait}
 .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.row>*{flex:1 1 140px}
 .msg{margin-top:12px;font-size:14px;color:var(--soft);min-height:1.4em}
 .msg.err{color:var(--coral)}
+#pdfload{display:none}
+.printing .top,.printing .wrap{display:none}
+.printing #pdfload{display:grid;place-items:center;min-height:100vh;font:800 22px "Baloo 2",sans-serif;color:var(--teal)}
+.pdfview{position:fixed;inset:0;display:flex;flex-direction:column;background:#525659}
+.pdfbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:10px 16px;background:var(--teal);color:#fff;font:700 15px Nunito,sans-serif}
+.pdfbar a{color:#fff;background:var(--coral);padding:8px 16px;border-radius:8px;text-decoration:none;font-weight:800}
+.pdfview iframe{flex:1;border:0;width:100%;background:#525659}
 .cur{display:block;margin-top:16px;padding:14px 16px;border-radius:12px;border:1.5px solid var(--teal);background:color-mix(in srgb,var(--teal) 8%,transparent);color:var(--ink);text-decoration:none}
 .cur[hidden]{display:none}
 .cur small{display:block;font-weight:800;font-size:12px;color:var(--teal)}
@@ -127,6 +134,8 @@ button:disabled{opacity:.55;cursor:wait}
 </style>
 </head>
 <body>
+<script>if(location.hash.indexOf("#print=")===0)document.documentElement.classList.add("printing");</script>
+<div id="pdfload">Building your PDF…</div>
 <header class="top">
   <h1>Step 1: Print Out a Practice Page</h1>
   <p>Use this tool to create a practice page for the skill they need to work on. You’ll use it during your session.</p>
@@ -444,7 +453,7 @@ async function makePdf(){
   pdf.link((ur.left-pr.left)/96,(ur.top-pr.top)/96,ur.width/96,ur.height/96,{url:HUB_URL});
   const blob=pdf.output("blob");
   const slug=(current.data.skill_label||"practice").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,40);
-  return {blob, filename:(current.style==="t"?"language-models-for-lu-":"words-of-power-")+slug+".pdf"};
+  return {blob, canvas, filename:(current.style==="t"?"language-models-for-lu-":"words-of-power-")+slug+".pdf"};
 }
 const inFrame = (()=>{ try{ return window.self!==window.top; }catch(e){ return true; } })();
 const toB64 = s => btoa(unescape(encodeURIComponent(s))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
@@ -478,20 +487,31 @@ $("dl").addEventListener("click",async()=>{
   }
   savePdf(m);
 });
-// Opened from the embedded tool: rebuild the page from the link and download it.
+// Opened from the embedded tool: rebuild the page from the link and show just the PDF.
 (async()=>{
   const hsh=location.hash;
   if(!hsh.startsWith("#print=")) return;
+  const fail=()=>{ document.documentElement.classList.remove("printing"); };
   try{
     const d=JSON.parse(fromB64(hsh.slice(7)));
-    if(!d||!d.data||!Array.isArray(d.data.sections)) return;
+    if(!d||!d.data||!Array.isArray(d.data.sections)) return fail();
     style = d.style==="t"?"t":"f"; skill=String(d.skill||""); question=String(d.question||""); $("ans").value=String(d.ans||"");
     await render({style,data:d.data}); lastPage=d.data; showCurriculum(d.data);
     $("pvnote").textContent=THEME[style].title; show("s3");
     try{ history.replaceState(null,"",location.href.split("#")[0]); }catch(e){}
-    await savePdf($("m3"));
-    if(!$("m3").classList.contains("err")) $("m3").textContent="Your PDF downloaded. You can print it, or close this tab and go back to the Hub.";
-  }catch(e){}
+    const {blob,canvas,filename}=await makePdf();
+    const url=URL.createObjectURL(blob);
+    document.title=filename;
+    const hasViewer = navigator.pdfViewerEnabled !== false;
+    const v=document.createElement("div"); v.className="pdfview";
+    v.innerHTML='<div class="pdfbar"><span>Your practice page is ready. Print it from here, or save a copy.</span><a>Download PDF</a></div><iframe title="Practice page PDF"></iframe>';
+    const dl=v.querySelector("a"); dl.href=url; dl.download=filename;
+    if(hasViewer){ v.querySelector("iframe").src=url; }
+    else{ const im=document.createElement("img"); im.src=canvas.toDataURL("image/png"); im.alt="Practice page"; im.style.cssText="display:block;max-width:min(816px,96vw);margin:16px auto;background:#fff;box-shadow:0 4px 20px rgba(0,0,0,.4)";
+      const wrap=document.createElement("div"); wrap.style.cssText="flex:1;overflow:auto"; wrap.appendChild(im); v.querySelector("iframe").replaceWith(wrap); }
+    document.body.appendChild(v);
+    $("pdfload").style.display="none";
+  }catch(e){ fail(); $("m3").className="msg err"; $("m3").textContent="The PDF couldn't be built. Click Download PDF to try again."; }
 })();
 
 }
