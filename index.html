@@ -119,6 +119,9 @@ button:disabled{opacity:.55;cursor:wait}
 /* SCHWA */
 .sq-schwa h1{font-size:34px;line-height:36px}
 .sq-schwa .gt .label{margin:0}
+.sq-plain .title-row h1{color:var(--hills-teal-deep)}
+.sq-plain .plain-skill{margin:0;font:400 15px/1.4 var(--font-hills-body);color:var(--hills-body)}
+.sq-plain .plain-skill b{color:var(--hills-ink)}
 .sq-schwa .gt .ln{border-bottom:2px solid var(--schwa-ink);background:var(--schwa-yellow)}
 .sq-schwa .gc,.sq-schwa .sp,.sq-schwa .scc,.sq-schwa .frame{border:2px solid var(--schwa-ink);border-radius:var(--radius-card);box-shadow:0 3px 0 var(--schwa-teal)}
 .sq-schwa .dots i{border:1.8px solid var(--schwa-ink);border-radius:2px}
@@ -151,6 +154,7 @@ button:disabled{opacity:.55;cursor:wait}
       <div class="styles">
         <label class="opt"><input type="radio" name="sty" value="f" checked><div><b>Fantasy themed</b><span>Best for preschool–elementary</span></div></label>
         <label class="opt"><input type="radio" name="sty" value="t"><div><b>Paranormal high school themed</b><span>Best for tweens and teens</span></div></label>
+        <label class="opt"><input type="radio" name="sty" value="n"><div><b>No theme</b><span>Works with any therapy activity</span></div></label>
       </div>
       <button class="go" id="b1" type="submit">Next</button>
       <div class="msg" id="m1"></div>
@@ -215,6 +219,9 @@ const THEME = {
      story:"Buttercup the Speech Gnome knows a secret about the Magical Hills of Alveolar Ridge: the magic here lives inside words. The more you practice your words, the stronger your magic grows. These are your words of power, hero. Keep them close on your quest!",
      steps:[["Take this page","on your quest."],["When it’s time to roll,","practice your words of power a few times."],["Roll the d20","and see what happens next!"]],
      ctaH:"You’re ready for your first quest, hero!",ctaP:"Head to the Quests page in the SLK Hub to download it:"},
+  n:{title:"Practice Page",
+     age:"a plain, unthemed practice worksheet with no story or game (players can be any age; keep it neutral so it works for young kids through teens)",
+     ctaH:"Want to play a game while you practice this skill?",ctaP:"Join us on an Adventure!"},
   t:{title:"My Language Models for Lu",
      age:"Alveolar Ridge High, where teen agents of SCHWA (the Society for Curious Happenings & Weird Anomalies) work with Lu, a glitchy AI (players are 'agents', about ages 10–18; dry, funny, never babyish)",
      story:"Lu is the AI who runs Field Office 47, SCHWA’s secret base. Forty years ago, Lu’s language database got scrambled, and you’re the agent assigned to rebuild it. Everything on this page is training data: each time you demonstrate it, Lu learns from you.",
@@ -252,6 +259,12 @@ const URLTXT = "hub.speechandlanguagekids.com/spaces/25701717";
 
 function pageHTML(style,d){
   const T=THEME[style], secs=(d.sections||[]).slice(0,3).map(secHTML).join("");
+  if(style==="n") return `<div class="sq-page sq-hills sq-plain">
+   <div class="title-row"><h1>${esc(T.title)}</h1></div>
+   <p class="plain-skill"><b>Skill:</b> ${esc(d.skill_label)}</p>
+   <div class="wp-main">${secs}</div>
+   <div class="gold">${D20("var(--hills-teal-deep)").replace('<svg','<svg class="coin"')}<span><b>${esc(T.ctaH)}</b> ${esc(T.ctaP)} <span class="url wp-url">${URLTXT}</span></span></div>
+   <div class="foot"><span>Speech and Language Kids</span><span>speechandlanguagekids.com</span></div></div>`;
   if(style==="f") return `<div class="sq-page sq-hills">
    <div class="tag">★ Words of Power</div>
    <div class="eyebrow">Epic Speech Quests · Hero’s page</div>
@@ -316,7 +329,7 @@ function parseJSON(t){
 }
 
 function qPrompt(skill,style){
-  return `You are an expert pediatric speech-language pathologist helping a clinician build a one-page practice sheet for a game-based therapy program (${THEME[style].age}).
+  return `You are an expert pediatric speech-language pathologist helping a clinician build a one-page practice sheet (${THEME[style].age}).
 
 The clinician entered this target skill: """${skill}"""
 
@@ -327,8 +340,10 @@ Return ONLY JSON, no other text: {"question":"...","options":["...","..."]}. Kee
 }
 
 function cPrompt(skill,style,q,a,avoid){
-  const teen = style==="t";
-  return `You are an expert speech-language pathologist writing the practice section of a printable one-page "${teen?"My Language Models for Lu":"My Words of Power"}" sheet for Epic Speech Quests, a d20 story game used in speech/language therapy. Setting: ${THEME[style].age}. The player practices these items a few times before each d20 roll in the story.
+  const teen = style==="t", plain = style==="n";
+  return (plain
+    ? `You are an expert speech-language pathologist writing a printable one-page speech/language practice worksheet. ${THEME[style].age}.`
+    : `You are an expert speech-language pathologist writing the practice section of a printable one-page "${teen?"My Language Models for Lu":"My Words of Power"}" sheet for Epic Speech Quests, a d20 story game used in speech/language therapy. Setting: ${THEME[style].age}. The player practices these items a few times before each d20 roll in the story.`) + `
 
 Target skill: """${skill}"""
 Clarifying question: ${q}
@@ -340,7 +355,7 @@ Write practice material that is clinically accurate and ready to use with no edi
 - Directions / sequencing / retelling: use concrete, visual content; a short story to retell goes in a "sequence".
 - Social / pragmatic: be neurodiversity-affirming. Respect individuality, avoid coercion, never require eye contact or masking, affirm authentic communication, and frame scenarios as choices the person makes on their own terms (e.g., "What could you say?" not "What should you do?").
 - Fluency: focus on strategies and confident communication, never on "talking right".
-- ${teen?"Teen/tween voice: dry, deadpan, in on the joke; real-life contexts (school, friends, games, phones, jobs, sports, food). Nothing babyish. The player is an agent. Section titles sound like training data, e.g. \"Dataset 1: Words\", \"Training Data: Sentences\".":"Young kid voice: warm, gently silly, short sentences a 5-year-old can follow when read aloud. The player is a hero. Section titles sound magical, e.g. \"Spell Words\", \"Power Sentences\", \"The Story Scroll\"."}
+- ${plain?"Neutral, friendly voice that works for young kids through teens; no fantasy, story, game or quest language. Section titles are plain, e.g. \"Practice Words\", \"Practice Sentences\", \"Tell It in Order\".":teen?"Teen/tween voice: dry, deadpan, in on the joke; real-life contexts (school, friends, games, phones, jobs, sports, food). Nothing babyish. The player is an agent. Section titles sound like training data, e.g. \"Dataset 1: Words\", \"Training Data: Sentences\".":"Young kid voice: warm, gently silly, short sentences a 5-year-old can follow when read aloud. The player is a hero. Section titles sound magical, e.g. \"Spell Words\", \"Power Sentences\", \"The Story Scroll\"."}
 
 VISUALS: every item gets an "icon": ONE standard emoji that literally shows that item (for a sequence panel, up to 3 emoji). No flags, no skin-tone modifiers, no text. If a word is hard to picture, pick a different word.
 
@@ -350,7 +365,7 @@ FORMAT — it fills one page under a header. Give LOTS of practice: aim for 24�
 - "sequence": a short story or steps to retell/follow. 4 items {"icon","label"(e.g. First/Next/Then/Last),"text"(≤10 words)}. Pair it with a list of extra retell/follow prompts.
 - "frame": a sentence starter with ___ blanks in "frame"(≤10 words), plus 8–10 example items {"icon","text"(≤4 words)} that fit the blank.
 - "scenario": social situations. 3 items {"icon","text"(situation ≤16 words),"question"(≤8 words)}; pair with a list of extra practice items.
-Good combos: speech sounds = grid (words) + list (phrases/sentences); grammar = frame + list; directions = list (directions to follow); retelling = sequence + list; social = scenario + list.
+${plain?"This plain page has extra room (no story header): aim for 32–40 items in total, e.g. a 20-item grid plus a 12-item list, or 3 sections.\n":""}Good combos: speech sounds = grid (words) + list (phrases/sentences); grammar = frame + list; directions = list (directions to follow); retelling = sequence + list; social = scenario + list.
 Each section has "title"(≤4 words) and "how"(≤12 words: a quick direction for the player). Each grid card and list row has 3 ${teen?"check boxes":"dots"} beside it, so a good "how" is like ${teen?"\"Say each one 3 times. Check a box each time.\"":"\"Say each word 3 times. Touch a dot each time!\""}
 Keep writing to a minimum: the player says, points, touches, circles or checks; never ask them to write. Never say "charge up", "reps" or "a set of reps".
 
@@ -453,7 +468,7 @@ async function makePdf(){
   pdf.link((ur.left-pr.left)/96,(ur.top-pr.top)/96,ur.width/96,ur.height/96,{url:HUB_URL});
   const blob=pdf.output("blob");
   const slug=(current.data.skill_label||"practice").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,40);
-  return {blob, canvas, filename:(current.style==="t"?"language-models-for-lu-":"words-of-power-")+slug+".pdf"};
+  return {blob, canvas, filename:({t:"language-models-for-lu-",n:"practice-page-"}[current.style]||"words-of-power-")+slug+".pdf"};
 }
 const inFrame = (()=>{ try{ return window.self!==window.top; }catch(e){ return true; } })();
 const toB64 = s => btoa(unescape(encodeURIComponent(s))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
@@ -495,7 +510,7 @@ $("dl").addEventListener("click",async()=>{
   try{
     const d=JSON.parse(fromB64(hsh.slice(7)));
     if(!d||!d.data||!Array.isArray(d.data.sections)) return fail();
-    style = d.style==="t"?"t":"f"; skill=String(d.skill||""); question=String(d.question||""); $("ans").value=String(d.ans||"");
+    style = ["t","n"].includes(d.style)?d.style:"f"; skill=String(d.skill||""); question=String(d.question||""); $("ans").value=String(d.ans||"");
     await render({style,data:d.data}); lastPage=d.data; showCurriculum(d.data);
     $("pvnote").textContent=THEME[style].title; show("s3");
     try{ history.replaceState(null,"",location.href.split("#")[0]); }catch(e){}
