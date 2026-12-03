@@ -119,9 +119,28 @@ button:disabled{opacity:.55;cursor:wait}
 /* SCHWA */
 .sq-schwa h1{font-size:34px;line-height:36px}
 .sq-schwa .gt .label{margin:0}
-.sq-plain .title-row h1{color:var(--hills-teal-deep)}
-.sq-plain .plain-skill{margin:0;font:400 15px/1.4 var(--font-hills-body);color:var(--hills-body)}
-.sq-plain .plain-skill b{color:var(--hills-ink)}
+.sq-plain{--slk-pink:#ef4e9c;--slk-green:#aecf37;--slk-purple:#b47ab4;--slk-teal:#0093ad}
+.pl-head{display:flex;justify-content:space-between;align-items:flex-end;gap:24px}
+.pl-logo{height:62px;width:auto;display:block}
+.pl-name{flex:none;width:300px;display:flex;align-items:flex-end;gap:10px;font:800 15px/1 var(--font-hills-body);color:var(--hills-ink)}
+.pl-name div{flex:1;border-bottom:2px solid var(--hills-ink);height:26px}
+.pl-bar{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:-6px}
+.pl-bar i{display:block;height:6px;border-radius:3px}
+.pl-bar i:nth-child(1){background:var(--slk-pink)}.pl-bar i:nth-child(2){background:var(--slk-green)}.pl-bar i:nth-child(3){background:var(--slk-purple)}.pl-bar i:nth-child(4){background:var(--slk-teal)}
+.pl-title{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.pl-title h1{margin:0;font:800 38px/1.05 var(--font-hills-display);color:var(--hills-teal-deep)}
+.pl-skill{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:999px;background:var(--hills-mint);color:var(--hills-ink);font:700 14.5px/1.3 var(--font-hills-body)}
+.petal{display:inline-block;flex:none;width:14px;height:14px;border-radius:50% 50% 0 50%;background:var(--slk-pink)}
+.sq-plain .sec h2{display:flex;align-items:center;gap:8px}
+.sq-plain .sec h2::before{content:"";flex:none;width:15px;height:15px;border-radius:50% 50% 0 50%;background:var(--slk-teal)}
+.sq-plain .sec:nth-child(1) h2::before{background:var(--slk-pink)}
+.sq-plain .sec:nth-child(2) h2::before{background:var(--slk-purple)}
+.sq-plain .sec:nth-child(3) h2::before{background:var(--slk-green)}
+.sq-plain .gc{border-color:#d9eef2}
+.sq-plain .gc:nth-child(4n+1){border-top:4px solid var(--slk-pink)}
+.sq-plain .gc:nth-child(4n+2){border-top:4px solid var(--slk-green)}
+.sq-plain .gc:nth-child(4n+3){border-top:4px solid var(--slk-purple)}
+.sq-plain .gc:nth-child(4n+4){border-top:4px solid var(--slk-teal)}
 .sq-schwa .gt .ln{border-bottom:2px solid var(--schwa-ink);background:var(--schwa-yellow)}
 .sq-schwa .gc,.sq-schwa .sp,.sq-schwa .scc,.sq-schwa .frame{border:2px solid var(--schwa-ink);border-radius:var(--radius-card);box-shadow:0 3px 0 var(--schwa-teal)}
 .sq-schwa .dots i{border:1.8px solid var(--schwa-ink);border-radius:2px}
@@ -219,7 +238,7 @@ const THEME = {
      story:"Buttercup the Speech Gnome knows a secret about the Magical Hills of Alveolar Ridge: the magic here lives inside words. The more you practice your words, the stronger your magic grows. These are your words of power, hero. Keep them close on your quest!",
      steps:[["Take this page","on your quest."],["When it’s time to roll,","practice your words of power a few times."],["Roll the d20","and see what happens next!"]],
      ctaH:"You’re ready for your first quest, hero!",ctaP:"Head to the Quests page in the SLK Hub to download it:"},
-  n:{title:"Practice Page",
+  n:{title:"My Practice Page",
      age:"a plain, unthemed practice worksheet with no story or game (players can be any age; keep it neutral so it works for young kids through teens)",
      ctaH:"Want to play a game while you practice this skill?",ctaP:"Join us on an Adventure!"},
   t:{title:"My Language Models for Lu",
@@ -260,8 +279,10 @@ const URLTXT = "hub.speechandlanguagekids.com/spaces/25701717";
 function pageHTML(style,d){
   const T=THEME[style], secs=(d.sections||[]).slice(0,3).map(secHTML).join("");
   if(style==="n") return `<div class="sq-page sq-hills sq-plain">
-   <div class="title-row"><h1>${esc(T.title)}</h1></div>
-   <p class="plain-skill"><b>Skill:</b> ${esc(d.skill_label)}</p>
+   <div class="pl-head"><img class="pl-logo" src="art/slk-logo.png" alt="Speech and Language Kids">
+     <div class="pl-name"><span>Name</span><div></div></div></div>
+   <div class="pl-bar"><i></i><i></i><i></i><i></i></div>
+   <div class="pl-title"><h1>${esc(T.title)}</h1><span class="pl-skill"><span class="petal"></span>${esc(d.skill_label)}</span></div>
    <div class="wp-main">${secs}</div>
    <div class="gold">${D20("var(--hills-teal-deep)").replace('<svg','<svg class="coin"')}<span><b>${esc(T.ctaH)}</b> ${esc(T.ctaP)} <span class="url wp-url">${URLTXT}</span></span></div>
    <div class="foot"><span>Speech and Language Kids</span><span>speechandlanguagekids.com</span></div></div>`;
@@ -310,11 +331,22 @@ function fit(){
 const ro=new ResizeObserver(fit); ro.observe($("pv"));
 
 // ---------- AI ----------
-const samplerP = (window.claude && typeof window.claude.use==="function")
-  ? Promise.resolve(window.claude.use("sample")).catch(()=>null) : Promise.resolve(null);
+// Inside Claude, the page's AI connection (window.claude) can show up a moment after load,
+// so look for it when it's needed instead of once at startup. On github.io it never appears.
+const onGithub = /github\.io$/.test(location.hostname);
+let samplerP = null;
+async function getSampler(){
+  if(onGithub) return null;
+  if(!samplerP) samplerP = (async()=>{
+    for(let i=0;i<30 && !(window.claude && typeof window.claude.use==="function");i++) await new Promise(r=>setTimeout(r,100));
+    if(!(window.claude && typeof window.claude.use==="function")) return null;
+    try{ return await window.claude.use("sample"); }catch(e){ return null; }
+  })();
+  return samplerP;
+}
 async function askAI(prompt){
-  const s = await samplerP;
-  if(s){ const r = await s(prompt,{modelTier:"default",cache:false}); return r.text; }
+  const s = await getSampler();
+  if(s){ try{ const r = await s(prompt,{modelTier:"default",cache:false}); return r.text; }catch(e){ throw new Error(e&&e.code==="not_granted"?"Claude needs permission to write the page. Click Next again and choose Allow.":(e&&e.message)||"The AI didn't answer. Please try again."); } }
   if(API_ENDPOINT){
     const r = await fetch(API_ENDPOINT,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({prompt})});
     if(!r.ok){ let msg=""; try{ msg=(await r.json()).error||""; }catch(e){} throw new Error(msg || ("The page builder service returned an error ("+r.status+")."));}
