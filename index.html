@@ -21,8 +21,13 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system
 .top p a{color:#fff;font-weight:700;text-decoration:underline;text-underline-offset:2px}
 .top p a:hover,.top p a:focus-visible{color:#ffe08a}
 .top p{margin:6px 0 0;opacity:.92}
-.wrap{display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);gap:24px;padding:28px max(5vw,16px);max-width:1240px;margin:auto;align-items:start}
-@media(max-width:760px){.wrap{grid-template-columns:minmax(0,1fr)}}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr);gap:24px;padding:28px max(5vw,16px);max-width:1240px;margin:auto;align-items:start}
+#pvsec{display:none}
+.wrap.has-page #pvsec{display:block}
+@media(min-width:761px){.wrap.has-page{grid-template-columns:minmax(0,400px) minmax(0,1fr)}
+  .wrap:not(.has-page) .styles{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .wrap:not(.has-page) .row>*{flex:0 1 220px}
+  .wrap:not(.has-page) .go{width:auto;min-width:220px}}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px}
 .step{display:none}.step.on{display:block}
 label.f{display:block;font-weight:700;margin:0 0 4px}
@@ -30,6 +35,8 @@ label.f{display:block;font-weight:700;margin:0 0 4px}
 .help .eg{display:block;margin-top:4px;font-style:italic}
 textarea,input[type=text]{width:100%;font:16px/1.4 Nunito,sans-serif;padding:12px;border-radius:10px;border:1.5px solid var(--line);background:transparent;color:var(--ink)}
 textarea{min-height:92px;resize:vertical}
+textarea.short{min-height:88px}
+.opt-tag{font-weight:400;color:var(--soft)}
 textarea:focus,input:focus,button:focus-visible,.opt:focus-within{outline:3px solid var(--coral);outline-offset:2px}
 .styles{display:grid;gap:10px;margin:8px 0 18px}
 .opt{display:flex;gap:12px;align-items:flex-start;border:1.5px solid var(--line);border-radius:12px;padding:12px;cursor:pointer}
@@ -66,7 +73,7 @@ button:disabled{opacity:.55;cursor:wait}
 .pv{position:relative;width:100%;max-width:560px;border-radius:6px;overflow:hidden;box-shadow:0 14px 40px rgba(10,40,40,.22)}
 .pv.empty{aspect-ratio:8.5/11;box-shadow:none;border:2px dashed var(--line);display:grid;place-items:center;color:var(--soft);text-align:center;padding:24px}
 .pv.empty p{margin:0}
-.pv>.sq-page{position:absolute;top:0;left:0;transform-origin:0 0}
+.pv>.sq-page{box-shadow:0 0 0 1px rgba(0,0,0,.06);position:absolute;top:0;left:0;transform-origin:0 0}
 #cap{position:fixed;left:-12000px;top:0}
 .spin{display:inline-block;width:14px;height:14px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:r .8s linear infinite;vertical-align:-2px;margin-right:6px}
 @keyframes r{to{transform:rotate(1turn)}}
@@ -99,7 +106,8 @@ button:disabled{opacity:.55;cursor:wait}
 .ex>span{padding:4px 12px;font-size:calc(14.5px*var(--s,1))}
 .sc{display:grid;grid-template-columns:repeat(var(--n,2),1fr);gap:10px}
 .scc{border-radius:var(--radius-panel);padding:10px;display:flex;gap:10px;align-items:flex-start}
-.scc .ic{font-size:calc(32px*var(--s,1))}
+.scc>.ic{flex:none;width:calc(42px*var(--s,1));text-align:center;font-size:calc(32px*var(--s,1))}
+.scc>div:last-child{flex:1}
 .scc .t{font-size:calc(14px*var(--s,1));line-height:1.35}
 .scc .qq{font-weight:700;margin-top:4px;font-size:calc(13.5px*var(--s,1))}
 .gt{flex:none;width:230px}
@@ -121,6 +129,35 @@ button:disabled{opacity:.55;cursor:wait}
 /* SCHWA */
 .sq-schwa h1{font-size:34px;line-height:36px}
 .sq-schwa .gt .label{margin:0}
+.pgno{font:700 12px/1 var(--font-hills-body);color:var(--hills-muted);letter-spacing:.04em}
+.sq-hills h1.cont,.pl-title.cont h1{font-size:26px;line-height:30px}
+.sq-schwa h1.cont{font-size:24px;line-height:28px}
+.pl-title.cont{margin-top:2px}
+.sq-hills .story.mini{padding:10px 14px;gap:14px;align-items:center}
+.sq-hills .story.mini img{width:54px}
+.sq-hills .story.mini p{margin:0;font-size:14px;line-height:1.4}
+.sq-hills .story.mini p+p{margin-top:3px}
+.sq-schwa .lead{display:flex;gap:10px;align-items:flex-start;margin:0;font-size:14px;line-height:1.45}
+.psg{border-radius:var(--radius-panel);padding:calc(12px*var(--s,1)) 16px;font-size:calc(15px*var(--s,1));line-height:1.55;position:relative;margin-bottom:8px}
+.psg p{margin:0 0 7px}.psg p:last-child{margin:0}
+.psg-ic{float:right;font-size:calc(34px*var(--s,1));margin:0 0 6px 12px}
+.li .num{flex:none;width:calc(26px*var(--s,1));height:calc(26px*var(--s,1));border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:calc(13px*var(--s,1))}
+.chq{display:flex;align-items:center;gap:10px;padding:calc(6px*var(--s,1)) 8px}
+.chq>.ic{font-size:calc(24px*var(--s,1));width:calc(34px*var(--s,1));text-align:center;flex:none}
+.chq .t{flex:1;font-size:calc(15.5px*var(--s,1));line-height:1.3}
+.opts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:55%}
+.opts>span{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:999px;font-size:calc(13.5px*var(--s,1));border:1.5px solid}
+.opts .ic{font-size:calc(17px*var(--s,1))}
+.sq-hills .psg{background:var(--hills-mint);color:var(--hills-ink)}
+.sq-hills .li .num{background:var(--hills-roll-tint);color:var(--hills-roll-ink)}
+.sq-hills .chq{border-bottom:1px solid var(--hills-rule)}
+.sq-hills .opts>span{border-color:var(--hills-teal-deep);color:var(--hills-ink)}
+.sq-schwa .psg{background:var(--schwa-zebra);border:2px solid var(--schwa-ink);border-radius:var(--radius-card)}
+.sq-schwa .li .num{background:var(--schwa-ink);color:var(--paper);border-radius:2px}
+.sq-schwa .chq{border-bottom:1px solid var(--schwa-rule)}
+.sq-schwa .opts>span{border-color:var(--schwa-teal);border-radius:var(--radius-chip)}
+.sq-plain .psg{background:var(--hills-lilac)}
+.scc .qq+.qq{margin-top:2px}
 .sq-plain{--slk-pink:#ef4e9c;--slk-green:#aecf37;--slk-purple:#b47ab4;--slk-teal:#0093ad}
 .pl-head{display:flex;justify-content:space-between;align-items:flex-end;gap:24px}
 .pl-logo{height:62px;width:auto;display:block}
@@ -171,6 +208,9 @@ button:disabled{opacity:.55;cursor:wait}
       <label class="f" for="skill">Target skill</label>
       <p class="help">What does this individual need to work on? The more specific you are, the better this will work.<span class="eg">(Examples: a specific sound in sentences, past tense verbs, following 2-step directions, or retelling past events in a logical way)</span></p>
       <textarea id="skill" required placeholder="e.g., /k/ at the end of words, in phrases"></textarea>
+      <label class="f" for="details" style="margin-top:16px">What else should we know? <span class="opt-tag">(optional)</span></label>
+      <p class="help">Anything that helps us get it right. <span class="eg">(Examples: age or grade, reading level, uses AAC, interests, or the type of material you want, like a word list, social scenarios, or a reading passage with questions)</span></p>
+      <textarea id="details" class="short" placeholder="e.g., 9th grader, reads at a 2nd grade level, wants longer social scenarios about texting friends"></textarea>
       <label class="f" style="margin-top:16px">Choose a style</label>
       <div class="styles">
         <label class="opt"><input type="radio" name="sty" value="f" checked><div><b>Fantasy themed</b><span>Best for preschool–elementary</span></div></label>
@@ -217,7 +257,7 @@ button:disabled{opacity:.55;cursor:wait}
     </div>
   </div>
 
-  <section>
+  <section id="pvsec">
     <div class="pvhead"><b>Page preview</b><span id="pvnote"></span></div>
     <div class="pv empty" id="pv"><p>Your practice page will appear here.</p></div>
   </section>
@@ -237,17 +277,14 @@ const CURRICULA = [{"id": "early", "name": "Early Interactions", "desc": "Basic 
 const THEME = {
   f:{title:"My Words of Power",
      age:"the Magical Hills of Alveolar Ridge, a cozy fantasy world with Buttercup the Speech Gnome (players are 'heroes', about ages 4–10)",
-     story:"Buttercup the Speech Gnome knows a secret about the Magical Hills of Alveolar Ridge: the magic here lives inside words. The more you practice your words, the stronger your magic grows. These are your words of power, hero. Keep them close on your quest!",
-     steps:[["Take this page","on your quest."],["When it’s time to roll,","practice your words of power a few times."],["Roll the d20","and see what happens next!"]],
+     intro:"These are your words of power, hero! Practice them a few times whenever it’s time to roll the d20 on your quest.",
      ctaH:"You’re ready for your first quest, hero!",ctaP:"Head to the Quests page in the SLK Hub to download it:"},
   n:{title:"My Practice Page",
-     age:"a plain, unthemed practice worksheet with no story or game (players can be any age; keep it neutral so it works for young kids through teens)",
+     age:"a plain, unthemed practice worksheet with no story or game (the person can be any age; match the age and level the clinician gives)",
      ctaH:"Want to play a game while you practice this skill?",ctaP:"Join us on an Adventure!"},
   t:{title:"My Language Models for Lu",
      age:"Alveolar Ridge High, where teen agents of SCHWA (the Society for Curious Happenings & Weird Anomalies) work with Lu, a glitchy AI (players are 'agents', about ages 10–18; dry, funny, never babyish)",
-     story:"Lu is the AI who runs Field Office 47, SCHWA’s secret base. Forty years ago, Lu’s language database got scrambled, and you’re the agent assigned to rebuild it. Everything on this page is training data: each time you demonstrate it, Lu learns from you.",
-     lu:"“Fair warning: this skill takes practice for anyone, human or AI. I once said ‘forty-seven pickles’ for a whole week.”",
-     steps:[["Keep this file","on you during every mission."],["When the mission calls for a roll,","practice your skill a few times while Lu watches."],["Roll the d20.","Lu logs every word you give it."]],
+     intro:"Lu’s language database is scrambled. Demonstrate each item for Lu to retrain it, then roll the d20.",
      ctaH:"Training data loaded. You’re cleared for your first mission.",ctaP:"Download it from the Quests page in the SLK Hub:"}
 };
 
@@ -262,11 +299,20 @@ function secHTML(s){
     const cols = items.length>=13?5:items.length<=6?3:4;
     body=`<div class="grid" style="--cols:${cols}">${items.map(i=>`<div class="gc"><div class="ic">${esc(i.icon)}</div><div class="t">${esc(i.text)}</div>${i.hint?`<div class="h">${esc(i.hint)}</div>`:""}${pips(3)}</div>`).join("")}</div>`;
   }else if(s.type==="sequence"){
-    body=`<div class="seq" style="--n:${Math.min(items.length,4)||1}">${items.slice(0,4).map(i=>`<div class="sp"><div class="lb">${esc(i.label)}</div><div class="ic">${esc(i.icon)}</div><div class="t">${esc(i.text)}</div></div>`).join("")}</div>`;
+    body=`<div class="seq" style="--n:${Math.min(items.length,4)||1}">${items.slice(0,6).map(i=>`<div class="sp"><div class="lb">${esc(i.label)}</div><div class="ic">${esc(i.icon)}</div><div class="t">${esc(i.text)}</div></div>`).join("")}</div>`;
   }else if(s.type==="frame"){
     body=`<div class="frame">${esc(s.frame)}</div><div class="ex">${items.map(i=>`<span><span class="ic">${esc(i.icon)}</span> ${esc(i.text)}</span>`).join("")}</div>`;
   }else if(s.type==="scenario"){
-    body=`<div class="sc" style="--n:${items.length>2?3:items.length||1}">${items.map(i=>`<div class="scc"><div class="ic">${esc(i.icon)}</div><div><div class="t">${esc(i.text)}</div>${i.question?`<div class="qq">${esc(i.question)}</div>`:""}</div></div>`).join("")}</div>`;
+    const long = items.some(i=>String(i.text||"").length>140);
+    body=`<div class="sc" style="--n:${long?1:(items.length>2&&items.every(i=>String(i.text||"").length<=90)?3:2)}">${items.map(i=>{
+      const qs=(Array.isArray(i.questions)?i.questions:[]).concat(i.question?[i.question]:[]);
+      return `<div class="scc"><div class="ic">${esc(i.icon)}</div><div><div class="t">${esc(i.text)}</div>${qs.map(q=>`<div class="qq">${esc(q)}</div>`).join("")}</div></div>`;}).join("")}</div>`;
+  }else if(s.type==="passage"){
+    const paras=String(s.text||"").split(/\n\s*\n|\n/).filter(x=>x.trim());
+    body=`<div class="psg">${s.icon?`<div class="ic psg-ic">${esc(s.icon)}</div>`:""}${paras.map(p=>`<p>${esc(p)}</p>`).join("")}</div>
+      ${items.length?`<div class="lst">${items.map((i,n)=>`<div class="li"><div class="num">${n+1}</div><div class="t">${esc(i.text)}</div>${pips(1)}</div>`).join("")}</div>`:""}`;
+  }else if(s.type==="choices"){
+    body=`<div class="lst">${items.map(i=>`<div class="chq"><div class="ic">${esc(i.icon)}</div><div class="t">${esc(i.text)}</div><div class="opts">${(Array.isArray(i.choices)?i.choices:[]).slice(0,4).map(c=>`<span>${c.icon?`<span class="ic">${esc(c.icon)}</span>`:""}${esc(c.text)}</span>`).join("")}</div></div>`).join("")}</div>`;
   }else{
     const two = items.length>5 && items.every(i=>String(i.text||"").length<=42);
     body=`<div class="${two?"lst two":"lst"}">${items.map(i=>`<div class="li"><div class="ic">${esc(i.icon)}</div><div class="t">${esc(i.text)}</div>${pips(3)}</div>`).join("")}</div>`;
@@ -278,57 +324,78 @@ const D20 = c => `<svg viewBox="0 0 34 34" aria-hidden="true"><polygon points="1
 const COIN = `<svg class="coin" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="9.5" fill="var(--hills-tag)" stroke="var(--hills-bronze)" stroke-width="1.5"/><path d="M11 5.5l1.6 3.4 3.7.4-2.8 2.5.8 3.7L11 13.6l-3.3 1.9.8-3.7-2.8-2.5 3.7-.4z" fill="var(--hills-bronze)"/></svg>`;
 const URLTXT = "hub.speechandlanguagekids.com/spaces/25701717";
 
-function pageHTML(style,d){
-  const T=THEME[style], secs=(d.sections||[]).slice(0,3).map(secHTML).join("");
-  if(style==="n") return `<div class="sq-page sq-hills sq-plain">
-   <div class="pl-head"><img class="pl-logo" src="art/slk-logo.png" alt="Speech and Language Kids">
-     <div class="pl-name"><span>Name</span><div></div></div></div>
-   <div class="pl-bar"><i></i><i></i><i></i><i></i></div>
-   <div class="pl-title"><h1>${esc(T.title)}</h1><span class="pl-skill"><span class="petal"></span>${esc(d.skill_label)}</span></div>
-   <div class="wp-main">${secs}</div>
-   <div class="gold">${D20("var(--hills-teal-deep)").replace('<svg','<svg class="coin"')}<span><b>${esc(T.ctaH)}</b> ${esc(T.ctaP)} <span class="url wp-url">${URLTXT}</span></span></div>
-   <div class="foot"><span>Speech and Language Kids</span><span>speechandlanguagekids.com</span></div></div>`;
-  if(style==="f") return `<div class="sq-page sq-hills">
-   <div class="tag">★ Words of Power</div>
-   <div class="eyebrow">Epic Speech Quests · Hero’s page</div>
-   <div class="title-row" style="justify-content:space-between;align-items:flex-end"><div class="title-row">${D20("var(--hills-teal)")}<h1>${esc(T.title)}</h1></div>
-     <div class="gt"><small>Hero’s gamer tag</small><div class="ln"></div></div></div>
-   <div class="story"><img src="art/buttercup-line-art.png" alt="Buttercup the Speech Gnome"><div><p>${esc(T.story)}</p>
-     <p style="margin-top:6px"><b>My words of power:</b> ${esc(d.skill_label)}</p></div></div>
-   <div><h2>How to play</h2><ol class="loop row">${T.steps.map((s,i)=>`<li><span>${i+1}</span><div><b>${esc(s[0])}</b> ${esc(s[1])}</div></li>`).join("")}</ol></div>
-   <div class="wp-main">${secs}</div>
-   <div class="gold">${COIN}<span><b>${esc(T.ctaH)}</b> ${esc(T.ctaP)} <span class="url wp-url">${URLTXT}</span></span></div>
-   <div class="foot"><span>SLK Epic Speech Quests · The Magical Hills of Alveolar Ridge</span><span>speechandlanguagekids.com</span></div></div>`;
-  return `<div class="sq-page sq-schwa">
-   <div class="bar"><span>SCHWA <i>//</i> Training File · Language Models</span><span class="office">Field Office 47</span></div>
-   <div><div class="eyebrow">Agent’s File · Training Data for Lu</div>
-     <div class="title-row"><h1>${esc(T.title)}</h1><img class="lu" src="art/lu-line-art.png" alt="Lu"></div></div>
-   <div style="display:grid;grid-template-columns:1fr 230px;gap:var(--space-4);align-items:end">
-     <div class="lead">${D20("var(--schwa-ink)").replace('<svg','<svg style="width:22px;height:22px"')}<span>Training focus: <b>${esc(d.skill_label)}</b></span></div>
+function pageHTML(style,d,secs,o){
+  const T=THEME[style], first=o.first, last=o.last, pg=o.pageNo>1?`<span class="pgno">Page ${o.pageNo}</span>`:"";
+  const main=`<div class="wp-main">${secs}</div>`;
+  if(style==="n"){
+    const head = first ? `<div class="pl-head"><img class="pl-logo" src="art/slk-logo.png" alt="Speech and Language Kids">
+       <div class="pl-name"><span>Name</span><div></div></div></div>
+     <div class="pl-bar"><i></i><i></i><i></i><i></i></div>
+     <div class="pl-title"><h1>${esc(T.title)}</h1><span class="pl-skill"><span class="petal"></span>${esc(d.skill_label)}</span></div>`
+     : `<div class="pl-bar"><i></i><i></i><i></i><i></i></div><div class="pl-title cont"><h1>${esc(T.title)}</h1>${pg}</div>`;
+    return `<div class="sq-page sq-hills sq-plain">${head}${main}
+     ${last?`<div class="gold">${D20("var(--hills-teal-deep)").replace('<svg','<svg class="coin"')}<span><b>${esc(T.ctaH)}</b> ${esc(T.ctaP)} <span class="url wp-url">${URLTXT}</span></span></div>`:""}
+     <div class="foot"><span>Speech and Language Kids</span><span>speechandlanguagekids.com</span></div></div>`;
+  }
+  if(style==="f"){
+    const head = first ? `<div class="tag">★ Words of Power</div>
+     <div class="title-row" style="justify-content:space-between;align-items:flex-end"><div class="title-row">${D20("var(--hills-teal)")}<h1>${esc(T.title)}</h1></div>
+       <div class="gt"><small>Hero’s gamer tag</small><div class="ln"></div></div></div>
+     <div class="story mini"><img src="art/buttercup-line-art.png" alt="Buttercup the Speech Gnome"><div><p>${esc(T.intro)}</p><p><b>My words of power:</b> ${esc(d.skill_label)}</p></div></div>`
+     : `<div class="title-row" style="justify-content:space-between">${`<div class="title-row">${D20("var(--hills-teal)")}<h1 class="cont">${esc(T.title)}</h1></div>`}${pg}</div>`;
+    return `<div class="sq-page sq-hills">${head}${main}
+     ${last?`<div class="gold">${COIN}<span><b>${esc(T.ctaH)}</b> ${esc(T.ctaP)} <span class="url wp-url">${URLTXT}</span></span></div>`:""}
+     <div class="foot"><span>SLK Epic Speech Quests · The Magical Hills of Alveolar Ridge</span><span>speechandlanguagekids.com</span></div></div>`;
+  }
+  const head = first ? `<div class="bar"><span>SCHWA <i>//</i> Training File · Language Models</span><span class="office">Field Office 47</span></div>
+   <div class="title-row" style="justify-content:space-between;align-items:flex-end"><div class="title-row"><h1>${esc(T.title)}</h1><img class="lu" src="art/lu-line-art.png" alt="Lu"></div>
      <div class="gt"><div class="label">Agent gamer tag</div><div class="ln"></div></div></div>
-   <div style="display:grid;grid-template-columns:1.1fr 1fr;gap:var(--space-4)">
-     <div class="story"><span class="label">The story</span><p>${esc(T.story)}</p><p class="lu">${esc(T.lu)}</p></div>
-     <div><h2>How to play</h2><ol class="loop">${T.steps.map((s,i)=>`<li><span>0${i+1}</span><div><b>${esc(s[0])}</b> ${esc(s[1])}</div></li>`).join("")}</ol></div></div>
-   <div class="wp-main">${secs}</div>
-   <div class="gold"><span class="stamp">CLEARED FOR DUTY</span><span><b>${esc(T.ctaH)}</b> ${esc(T.ctaP)} <span class="url wp-url">${URLTXT}</span></span></div>
+   <div class="lead">${D20("var(--schwa-ink)").replace('<svg','<svg style="width:22px;height:22px;flex:none"')}<span>${esc(T.intro)} <b>Training focus: ${esc(d.skill_label)}</b></span></div>`
+   : `<div class="bar"><span>SCHWA <i>//</i> Training File · Continued</span><span class="office">${o.pageNo>1?"Page "+o.pageNo:""}</span></div><div class="title-row"><h1 class="cont">${esc(T.title)}</h1></div>`;
+  return `<div class="sq-page sq-schwa">${head}${main}
+   ${last?`<div class="gold"><span class="stamp">CLEARED FOR DUTY</span><span><b>${esc(T.ctaH)}</b> ${esc(T.ctaP)} <span class="url wp-url">${URLTXT}</span></span></div>`:""}
    <div class="foot"><span>Alveolar Ridge High · Language Models for Lu</span><span>SCHWA · Field Office 47</span></div></div>`;
 }
 
 let current = null;
+const overflows = page => { const m=page.querySelector(".wp-main"); return m.scrollHeight>m.clientHeight+1; };
 async function render(cur){
   current = cur;
-  const html = pageHTML(cur.style,cur.data);
-  const cap=$("cap"); cap.innerHTML=html;
+  const d=cur.data, style=cur.style, cap=$("cap");
+  const all=(d.sections||[]).slice(0,6).map(secHTML);
+  const htmls=[]; let rest=all.slice(), pageNo=0;
   try{ await document.fonts.ready; }catch(e){}
-  const page=cap.firstElementChild, main=page.querySelector(".wp-main");
-  let s=1; page.style.setProperty("--s",s);
-  while(main.scrollHeight>main.clientHeight+1 && s>0.6){ s=+(s-0.04).toFixed(2); page.style.setProperty("--s",s); }
-  $("pv").classList.remove("empty"); $("pv").style.height=""; $("pv").innerHTML=html; $("pv").firstElementChild.style.setProperty("--s",s);
+  while(rest.length && pageNo<3){
+    pageNo++;
+    let take=rest.length;
+    if(pageNo<3){
+      for(; take>1; take--){
+        cap.innerHTML=pageHTML(style,d,rest.slice(0,take).join(""),{first:pageNo===1,last:take===rest.length,pageNo});
+        if(!overflows(cap.firstElementChild)) break;
+      }
+    }
+    htmls.push({secs:rest.slice(0,take).join(""), last:take===rest.length, pageNo});
+    rest=rest.slice(take);
+  }
+  cap.innerHTML=htmls.map(p=>pageHTML(style,d,p.secs,{first:p.pageNo===1,last:p.last,pageNo:p.pageNo})).join("");
+  const scales=[];
+  for(const page of cap.children){
+    let s=1; page.style.setProperty("--s",s);
+    while(overflows(page) && s>0.6){ s=+(s-0.04).toFixed(2); page.style.setProperty("--s",s); }
+    scales.push(s);
+  }
+  document.querySelector(".wrap").classList.add("has-page");
+  const pv=$("pv"); pv.classList.remove("empty"); pv.style.height=""; pv.innerHTML=cap.innerHTML;
+  [...pv.children].forEach((p,i)=>p.style.setProperty("--s",scales[i]));
+  $("pvnote").textContent = THEME[style].title + (htmls.length>1?` · ${htmls.length} pages`:"");
   fit();
 }
 function fit(){
-  const pv=$("pv"), p=pv.firstElementChild; if(!p || pv.classList.contains("empty")) return;
-  const k=pv.clientWidth/816; p.style.transform=`scale(${k})`; pv.style.height=(1056*k)+"px";
+  const pv=$("pv"); if(pv.classList.contains("empty")) return;
+  const pages=[...pv.querySelectorAll(":scope > .sq-page")]; if(!pages.length) return;
+  const k=pv.clientWidth/816, gap=24;
+  pages.forEach((p,i)=>{ p.style.transform=`scale(${k})`; p.style.top=(i*(1056+gap)*k)+"px"; });
+  pv.style.height=((pages.length*1056+(pages.length-1)*gap)*k)+"px";
 }
 const ro=new ResizeObserver(fit); ro.observe($("pv"));
 
@@ -363,11 +430,12 @@ function parseJSON(t){
 }
 
 function qPrompt(skill,style){
-  return `You are an expert pediatric speech-language pathologist helping a clinician build a one-page practice sheet (${THEME[style].age}).
+  return `You are an expert speech-language pathologist helping a clinician build printable practice material (${THEME[style].age}).
 
-The clinician entered this target skill: """${skill}"""
+Target skill: """${skill}"""
+Extra details from the clinician: """${details||"(none given)"}"""
 
-Ask exactly ONE short clarifying question that would most change which practice items you write. Usually this is the level of the skill: for speech sounds, the sound position and level (words, phrases, sentences); for language, the complexity or amount of support (e.g., with sentence frames vs. independent); for directions, the number of steps or concepts; for social or pragmatic skills, the setting and what the individual is working toward. If the skill is already completely specific, ask about something else useful (e.g., the person's interests, or whether they read yet).
+Ask exactly ONE short clarifying question that would most improve the material. Don't ask about anything the details already answer. Usually it's the level of the skill (sound position and word/phrase/sentence level; sentence complexity or amount of support; number of steps; for social skills, the setting and what the person is working toward), or the person's age/reading level if that's still unknown. If everything important is already clear, ask what kind of material they'd like most (e.g., word list, sentences, longer scenarios, a reading passage with questions).
 
 Offer 3 or 4 short answer options a busy clinician can tap (each under 8 words).
 Return ONLY JSON, no other text: {"question":"...","options":["...","..."]}. Keep the question under 25 words.`;
@@ -376,51 +444,55 @@ Return ONLY JSON, no other text: {"question":"...","options":["...","..."]}. Kee
 function cPrompt(skill,style,q,a,avoid){
   const teen = style==="t", plain = style==="n";
   return (plain
-    ? `You are an expert speech-language pathologist writing a printable one-page speech/language practice worksheet. ${THEME[style].age}.`
-    : `You are an expert speech-language pathologist writing the practice section of a printable one-page "${teen?"My Language Models for Lu":"My Words of Power"}" sheet for Epic Speech Quests, a d20 story game used in speech/language therapy. Setting: ${THEME[style].age}. The player practices these items a few times before each d20 roll in the story.`) + `
+    ? `You are an expert speech-language pathologist writing printable speech/language practice material: ${THEME[style].age}.`
+    : `You are an expert speech-language pathologist writing the practice material for a printable "${teen?"My Language Models for Lu":"My Words of Power"}" page for Epic Speech Quests, a d20 story game used in speech/language therapy. Setting: ${THEME[style].age}. The player practices this material a few times before each d20 roll in the story. A short themed header is already printed above your material; you write only the practice material.`) + `
 
 Target skill: """${skill}"""
+Extra details from the clinician (follow these closely — age, reading level, AAC use, interests, and the kind of material they want): """${details||"(none given)"}"""
 Clarifying question: ${q}
 Clinician's answer: """${a||"(no answer — use a typical, middle level)"}"""
 
-Write practice material that is clinically accurate and ready to use with no edits:
-- Speech sounds: every word truly contains the target sound in the requested position (judge by sound, not spelling); choose common, easy-to-picture words for the age; avoid blends/clusters and other hard sounds near the target unless requested. Sentences use the target sound several times.
-- Language: every model is grammatical, natural, and shows the target structure clearly (bold nothing; plain text).
-- Directions / sequencing / retelling: use concrete, visual content; a short story to retell goes in a "sequence".
-- Social / pragmatic: be neurodiversity-affirming. Respect individuality, avoid coercion, never require eye contact or masking, affirm authentic communication, and frame scenarios as choices the person makes on their own terms (e.g., "What could you say?" not "What should you do?").
+GIVE THEM WHAT THEY ASKED FOR. If the clinician asked for a particular kind of material (a word list, longer social scenarios, a reading passage, structured questions, etc.), deliver exactly that, at the level they described. Don't fall back to a generic word-list-plus-sentences page unless that's what fits. Match difficulty to the age and level given: a high schooler working at a 2nd-grade level needs age-respectful topics with simple language; a typical teen needs rich, realistic, detailed material.
+
+Clinical rules (material must be accurate and ready to use with no edits):
+- Speech sounds: every word truly contains the target sound in the requested position (judge by sound, not spelling); common, easy-to-picture words; avoid blends/clusters near the target unless requested. Sentences use the target sound several times.
+- Language: every model is grammatical, natural, and shows the target structure clearly.
+- AAC users: keep it structured and concrete; prefer questions with picture-supported answer choices ("choices") and short, predictable sentence patterns over open-ended prompts.
+- Social / pragmatic: be neurodiversity-affirming. Respect individuality, avoid coercion, never require eye contact or masking, affirm authentic communication, and frame scenarios as choices the person makes on their own terms (e.g., "What could you say?" not "What should you do?"). For older or more advanced students, write realistic, detailed scenarios (40–90 words) with 2–3 thoughtful follow-up questions about perspectives, options and what might happen next.
 - Fluency: focus on strategies and confident communication, never on "talking right".
-- ${plain?"Neutral, friendly voice that works for young kids through teens; no fantasy, story, game or quest language. Section titles are plain, e.g. \"Practice Words\", \"Practice Sentences\", \"Tell It in Order\".":teen?"Teen/tween voice: dry, deadpan, in on the joke; real-life contexts (school, friends, games, phones, jobs, sports, food). Nothing babyish. The player is an agent. Section titles sound like training data, e.g. \"Dataset 1: Words\", \"Training Data: Sentences\".":"Young kid voice: warm, gently silly, short sentences a 5-year-old can follow when read aloud. The player is a hero. Section titles sound magical, e.g. \"Spell Words\", \"Power Sentences\", \"The Story Scroll\"."}
+- ${plain?"Neutral, friendly voice matched to the person's age; no fantasy, story, game or quest language. Plain section titles, e.g. \"Practice Words\", \"Social Scenarios\", \"Read and Answer\".":teen?"Teen/tween voice: dry, deadpan, in on the joke; real-life contexts (school, friends, games, phones, jobs, sports, food). Nothing babyish. The player is an agent. Section titles sound like training data, e.g. \"Dataset 1: Words\", \"Training Data: Scenarios\".":"Young kid voice: warm, gently silly, short sentences a 5-year-old can follow when read aloud (unless the details call for older material). The player is a hero. Section titles sound magical, e.g. \"Spell Words\", \"Power Sentences\", \"The Story Scroll\"."}
 
-VISUALS: every item gets an "icon": ONE standard emoji that literally shows that item (for a sequence panel, up to 3 emoji). No flags, no skin-tone modifiers, no text. If a word is hard to picture, pick a different word.
+VISUALS: give "icon" fields ONE standard emoji that literally shows the item (a sequence panel may use up to 3). No flags, no skin-tone modifiers, no text in icons. In grids, if a word is hard to picture, pick a different word.
 
-FORMAT — it fills one page under a header. Give LOTS of practice: aim for 24–30 practice items in total (more variety = more practice before each roll), in 2–3 sections. Keep every item short so it fits. Section types:
-- "grid": picture word cards. 15 or 20 items {"icon","text"(1–2 words),"hint"(optional, ≤3 words)} (5 per row).
-- "list": sentences or prompts. 8 or 10 items {"icon","text"}. Keep most under 7 words (≤42 characters) so they fit in two columns; never over 12 words.
-- "sequence": a short story or steps to retell/follow. 4 items {"icon","label"(e.g. First/Next/Then/Last),"text"(≤10 words)}. Pair it with a list of extra retell/follow prompts.
-- "frame": a sentence starter with ___ blanks in "frame"(≤10 words), plus 8–10 example items {"icon","text"(≤4 words)} that fit the blank.
-- "scenario": social situations. 3 items {"icon","text"(situation ≤16 words),"question"(≤8 words)}; pair with a list of extra practice items.
-${plain?"This plain page has extra room (no story header): aim for 32–40 items in total, e.g. a 20-item grid plus a 12-item list, or 3 sections.\n":""}Good combos: speech sounds = grid (words) + list (phrases/sentences); grammar = frame + list; directions = list (directions to follow); retelling = sequence + list; social = scenario + list.
-Each section has "title"(≤4 words) and "how"(≤12 words: a quick direction for the player). Each grid card and list row has 3 ${teen?"check boxes":"dots"} beside it, so a good "how" is like ${teen?"\"Say each one 3 times. Check a box each time.\"":"\"Say each word 3 times. Touch a dot each time!\""}
-Keep writing to a minimum: the player says, points, touches, circles or checks; never ask them to write. Never say "charge up", "reps" or "a set of reps".
+FORMAT. Use 1–4 sections, choosing whichever types best fit the request. The material may fill one page or run onto a second page when it needs room (longer scenarios, a reading passage, lots of items). Don't pad; aim for plenty of practice. Section types:
+- "grid": picture word cards. 10–20 items {"icon","text"(1–3 words),"hint"(optional, ≤4 words)}. Each card has 3 ${teen?"check boxes":"dots"}.
+- "list": sentences, phrases, questions or prompts. 6–14 items {"icon","text"(any length that fits the level)}. Each row has 3 ${teen?"check boxes":"dots"}.
+- "sequence": a story or steps to retell/follow. 3–6 panels {"icon","label"(First/Next/Then/Last…),"text"(≤16 words)}.
+- "frame": a sentence starter with ___ blanks in "frame"(≤12 words), plus 6–12 example items {"icon","text"(≤5 words)}.
+- "scenario": social or problem-solving situations. 2–6 items {"icon","text"(situation, length fits the level),"questions":["…","…"](1–3 follow-ups)}.
+- "passage": a reading/listening passage with questions. {"icon"(one emoji for the topic),"text"(the passage; separate paragraphs with a blank line; length and vocabulary fit the reading level),"items":[{"text":question}](3–8 questions)}.
+- "choices": structured questions with answer choices (great for AAC, early language, comprehension). 6–12 items {"icon","text"(question),"choices":[{"icon","text"}](2–4 short answers)}.
+Each section has "title"(≤5 words) and "how"(≤14 words: a quick direction, e.g. ${teen?"\"Say each one 3 times. Check a box each time.\"":"\"Say each word 3 times. Touch a dot each time!\""}).
+The player mostly says, points, touches, circles or checks; don't ask them to write unless the clinician asked for it. Never say "charge up", "reps" or "a set of reps".
 
 Also pick the ONE SLK curriculum that best matches the target skill, from this list (id: name — what it covers):
 ${CURRICULA.map(c=>`${c.id}: ${c.name} — ${c.desc}`).join("\n")}
 Put its id in "curriculum_id". Use "core-language" only when several different language areas are targeted at once. If nothing on the list truly fits, use "none".
 
-Also give "skill_label": the skill in ≤7 plain words a ${teen?"teen":"child"} understands (e.g. "S sound at the start of words").
+Also give "skill_label": the skill in ≤7 plain words the person would understand (e.g. "S sound at the start of words").
 
 ${avoid&&avoid.length?`This is a NEW VERSION. The last page used these items; choose different ones wherever you can (same skill and level): ${avoid.join(" | ")}\n\n`:""}Return ONLY JSON, no other text:
-{"skill_label":"...","curriculum_id":"...","sections":[{"type":"grid","title":"...","how":"...","items":[{"icon":"...","text":"..."}]}]}`;
+{"skill_label":"...","curriculum_id":"...","sections":[{"type":"...","title":"...","how":"...","items":[...]}]}`;
 }
 
 // ---------- flow ----------
-let skill="", style="f", question="";
+let skill="", style="f", question="", details="";
 const show = id => { for(const s of ["s1","s2","s3"]) $(s).classList.toggle("on",s===id); };
 const busy = (btn,on,label) => { btn.disabled=on; btn.innerHTML = on?`<span class="spin"></span>${label}`:label; };
 
 $("s1").addEventListener("submit",async e=>{
   e.preventDefault();
-  skill=$("skill").value.trim(); style=document.querySelector("input[name=sty]:checked").value;
+  skill=$("skill").value.trim(); details=$("details").value.trim(); style=document.querySelector("input[name=sty]:checked").value;
   if(!skill){ $("m1").textContent="Add a target skill first."; return; }
   $("m1").className="msg"; $("m1").textContent="";
   busy($("b1"),true,"Thinking…");
@@ -454,7 +526,6 @@ async function build(btnEl,msgEl,label,again){
     if(!Array.isArray(d.sections)||!d.sections.length) throw new Error("The page came back empty. Please try again.");
     if(!d.curriculum_id && lastPage) d.curriculum_id=lastPage.curriculum_id;
     await render({style,data:d}); lastPage=d; showCurriculum(d);
-    $("pvnote").textContent = THEME[style].title;
     show("s3");
   }catch(err){ msgEl.className="msg err"; msgEl.textContent=err.message||"Something went wrong. Try again."; }
   busy(btnEl,false,label);
@@ -472,7 +543,7 @@ ${JSON.stringify(lastPage)}
 
 The clinician asked for this change: """${req}"""
 
-Make that change. Keep everything else the same unless the change requires otherwise, and still follow every rule above (clinical accuracy, voice, icons, item counts and lengths so it fits on one page). If the request is about something you can't control (fonts, colors, layout, character art), change nothing and keep the page as is. Return the FULL updated page as JSON only, in the same format.`;
+Make that change. Keep everything else the same unless the change requires otherwise, and still follow every rule above (clinical accuracy, voice, icons, format rules, up to two pages). If the request is about something you can't control (fonts, colors, layout, character art), change nothing and keep the page as is. Return the FULL updated page as JSON only, in the same format.`;
 }
 $("editbox").addEventListener("submit",async e=>{
   e.preventDefault();
@@ -494,22 +565,28 @@ $("fresh").addEventListener("click",()=>{ $("m3").textContent=""; $("editbox").h
 
 // ---------- PDF ----------
 async function makePdf(){
-  const page=$("cap").firstElementChild;
-  const canvas=await html2canvas(page,{scale:2.5,backgroundColor:"#ffffff",logging:false});
+  const pages=[...$("cap").children];
   const pdf=new window.jspdf.jsPDF({unit:"in",format:"letter"});
-  pdf.addImage(canvas.toDataURL("image/jpeg",0.93),"JPEG",0,0,8.5,11);
-  const pr=page.getBoundingClientRect(), ur=page.querySelector(".wp-url").getBoundingClientRect();
-  pdf.link((ur.left-pr.left)/96,(ur.top-pr.top)/96,ur.width/96,ur.height/96,{url:HUB_URL});
+  const canvases=[];
+  for(let i=0;i<pages.length;i++){
+    const page=pages[i];
+    const canvas=await html2canvas(page,{scale:2.5,backgroundColor:"#ffffff",logging:false});
+    canvases.push(canvas);
+    if(i>0) pdf.addPage("letter","portrait");
+    pdf.addImage(canvas.toDataURL("image/jpeg",0.93),"JPEG",0,0,8.5,11);
+    const u=page.querySelector(".wp-url");
+    if(u){ const pr=page.getBoundingClientRect(), ur=u.getBoundingClientRect(); pdf.link((ur.left-pr.left)/96,(ur.top-pr.top)/96,ur.width/96,ur.height/96,{url:HUB_URL}); }
+  }
   const blob=pdf.output("blob");
   const slug=(current.data.skill_label||"practice").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,40);
-  return {blob, canvas, filename:({t:"language-models-for-lu-",n:"practice-page-"}[current.style]||"words-of-power-")+slug+".pdf"};
+  return {blob, canvas:canvases[0], canvases, filename:({t:"language-models-for-lu-",n:"practice-page-"}[current.style]||"words-of-power-")+slug+".pdf"};
 }
 const inFrame = (()=>{ try{ return window.self!==window.top; }catch(e){ return true; } })();
 const toB64 = s => btoa(unescape(encodeURIComponent(s))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
 const fromB64 = s => decodeURIComponent(escape(atob(s.replace(/-/g,"+").replace(/_/g,"/"))));
 function printLink(){
   const base = location.href.split("#")[0];
-  return base + "#print=" + toB64(JSON.stringify({style:current.style,data:current.data,skill,question,ans:$("ans").value}));
+  return base + "#print=" + toB64(JSON.stringify({style:current.style,data:current.data,skill,question,details,ans:$("ans").value}));
 }
 async function savePdf(m){
   m.className="msg"; m.textContent="Building your PDF…"; $("dl").disabled=true;
@@ -544,11 +621,11 @@ $("dl").addEventListener("click",async()=>{
   try{
     const d=JSON.parse(fromB64(hsh.slice(7)));
     if(!d||!d.data||!Array.isArray(d.data.sections)) return fail();
-    style = ["t","n"].includes(d.style)?d.style:"f"; skill=String(d.skill||""); question=String(d.question||""); $("ans").value=String(d.ans||"");
+    style = ["t","n"].includes(d.style)?d.style:"f"; skill=String(d.skill||""); question=String(d.question||""); details=String(d.details||""); $("ans").value=String(d.ans||"");
     await render({style,data:d.data}); lastPage=d.data; showCurriculum(d.data);
-    $("pvnote").textContent=THEME[style].title; show("s3");
+    show("s3");
     try{ history.replaceState(null,"",location.href.split("#")[0]); }catch(e){}
-    const {blob,canvas,filename}=await makePdf();
+    const {blob,canvas,canvases,filename}=await makePdf();
     const url=URL.createObjectURL(blob);
     document.title=filename;
     const hasViewer = navigator.pdfViewerEnabled !== false;
@@ -556,8 +633,9 @@ $("dl").addEventListener("click",async()=>{
     v.innerHTML='<div class="pdfbar"><span>Your practice page is ready. Print it from here, or save a copy.</span><a>Download PDF</a></div><iframe title="Practice page PDF"></iframe>';
     const dl=v.querySelector("a"); dl.href=url; dl.download=filename;
     if(hasViewer){ v.querySelector("iframe").src=url; }
-    else{ const im=document.createElement("img"); im.src=canvas.toDataURL("image/png"); im.alt="Practice page"; im.style.cssText="display:block;max-width:min(816px,96vw);margin:16px auto;background:#fff;box-shadow:0 4px 20px rgba(0,0,0,.4)";
-      const wrap=document.createElement("div"); wrap.style.cssText="flex:1;overflow:auto"; wrap.appendChild(im); v.querySelector("iframe").replaceWith(wrap); }
+    else{ const wrap=document.createElement("div"); wrap.style.cssText="flex:1;overflow:auto";
+      canvases.forEach(cv=>{ const im=document.createElement("img"); im.src=cv.toDataURL("image/png"); im.alt="Practice page"; im.style.cssText="display:block;max-width:min(816px,96vw);margin:16px auto;background:#fff;box-shadow:0 4px 20px rgba(0,0,0,.4)"; wrap.appendChild(im); });
+      v.querySelector("iframe").replaceWith(wrap); }
     document.body.appendChild(v);
     $("pdfload").style.display="none";
   }catch(e){ fail(); $("m3").className="msg err"; $("m3").textContent="The PDF couldn't be built. Click Download PDF to try again."; }
