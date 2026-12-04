@@ -54,6 +54,20 @@ button:disabled{opacity:.55;cursor:wait}
 .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.row>*{flex:1 1 140px}
 .msg{margin-top:12px;font-size:14px;color:var(--soft);min-height:1.4em}
 .msg.err{color:var(--coral)}
+.lu-pop{display:flex;align-items:flex-end;gap:10px;margin-top:18px;padding:0 4px}
+.lu-pop[hidden]{display:none}
+.lu-pop img{flex:none;width:96px;height:auto;background:#fff;border-radius:14px;padding:6px;border:2px solid var(--line);transform-origin:50% 100%}
+.bubble{position:relative;flex:1;margin-bottom:34px;padding:12px 16px;background:#fff;color:#14302f;border:2.5px solid #15181d;border-radius:18px 18px 18px 6px;font:700 16px/1.4 Nunito,sans-serif;box-shadow:4px 4px 0 #007c89}
+.bubble b{display:block;font:700 11px/1.2 "DejaVu Sans Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:#d9481e;margin-bottom:3px}
+.bubble::before{content:"";position:absolute;left:-14px;bottom:10px;border:8px solid transparent;border-right:12px solid #15181d;border-left:0}
+.bubble::after{content:"";position:absolute;left:-9px;bottom:12px;border:6px solid transparent;border-right:9px solid #fff;border-left:0}
+@keyframes lupop{0%{opacity:0;transform:translateY(16px) scale(.85)}60%{opacity:1;transform:translateY(-4px) scale(1.03)}100%{transform:none}}
+@keyframes luwiggle{0%,100%{transform:rotate(0)}25%{transform:rotate(-6deg)}75%{transform:rotate(6deg)}}
+@keyframes bubblepop{0%{opacity:0;transform:scale(.6)}70%{opacity:1;transform:scale(1.05)}100%{transform:none}}
+.lu-pop.go-anim{animation:lupop .5s ease-out both}
+.lu-pop.go-anim img{animation:luwiggle .6s ease-in-out .45s 1}
+.lu-pop.go-anim .bubble{transform-origin:0 100%;animation:bubblepop .45s ease-out .25s both}
+@media (prefers-reduced-motion:reduce){.lu-pop.go-anim,.lu-pop.go-anim img,.lu-pop.go-anim .bubble{animation:none}}
 #pdfload{display:none}
 .printing .top,.printing .wrap{display:none}
 .printing #pdfload{display:grid;place-items:center;min-height:100vh;font:800 22px "Baloo 2",sans-serif;color:var(--teal)}
@@ -203,6 +217,7 @@ button:disabled{opacity:.55;cursor:wait}
 </header>
 
 <div class="wrap">
+ <div class="leftcol">
   <div class="card">
     <form id="s1" class="step on">
       <label class="f" for="skill">Target skill</label>
@@ -256,6 +271,11 @@ button:disabled{opacity:.55;cursor:wait}
       </a>
     </div>
   </div>
+  <div class="lu-pop" id="cheer" hidden aria-live="polite">
+    <img src="art/lu-line-art.png" alt="Lu, the Field Office 47 AI">
+    <div class="bubble"><b>Lu says:</b> <span id="cheertext"></span></div>
+  </div>
+ </div>
 
   <section id="pvsec">
     <div class="pvhead"><b>Page preview</b><span id="pvnote"></span></div>
@@ -479,10 +499,16 @@ Also pick the ONE SLK curriculum that best matches the target skill, from this l
 ${CURRICULA.map(c=>`${c.id}: ${c.name} — ${c.desc}`).join("\n")}
 Put its id in "curriculum_id". Use "core-language" only when several different language areas are targeted at once. If nothing on the list truly fits, use "none".
 
+Also write "encouragement": a short, excited line spoken by Lu, a goofy, warm-hearted AI robot sidekick, to the clinician who just made this page. 1–2 sentences, UNDER 28 WORDS.
+- Its main job: AFFIRM THE CLINICIAN. Tell them they made a smart, thoughtful choice or did a great job putting this together. Name something specific THEY decided (${cheerAngle()}). They directed this page, so it's fine to say they did a great job creating it.
+- Lu's personality: whimsical, silly, genuinely delighted, like a friend cheering you on. This time, give Lu ${cheerFlavor()}.
+- Don't use these overused words or phrases: circuits, processors, beep, boop, "happy dance", "happy spin", "Ooooh", "you've got this", "great job". Avoid sounding like a professional critique.
+- Plain readable words (no scrambled speech), at most two exclamation points, and make the wording fresh and different from a typical pep talk.
+
 Also give "skill_label": the skill in ≤7 plain words the person would understand (e.g. "S sound at the start of words").
 
 ${avoid&&avoid.length?`This is a NEW VERSION. The last page used these items; choose different ones wherever you can (same skill and level): ${avoid.join(" | ")}\n\n`:""}Return ONLY JSON, no other text:
-{"skill_label":"...","curriculum_id":"...","sections":[{"type":"...","title":"...","how":"...","items":[...]}]}`;
+{"skill_label":"...","curriculum_id":"...","encouragement":"...","sections":[{"type":"...","title":"...","how":"...","items":[...]}]}`;
 }
 
 // ---------- flow ----------
@@ -512,6 +538,26 @@ $("s1").addEventListener("submit",async e=>{
 $("back").addEventListener("click",()=>show("s1"));
 
 let lastPage = null;
+const CHEERS=[
+  "You picked the perfect target for today. Honestly? I'm taking notes on how you plan.",
+  "Look at you, prepped and ready before the session even starts! Your client is lucky to have you.",
+  "That was a really smart way to set this up. I'd give your planning skills a natural 20.",
+  "You nailed the level on this one! My loading bar just jumped straight to 100%.",
+  "Such a thoughtful pick for this client. You clearly know them well, and it shows!",
+  "You turned five minutes into a whole session of practice. That's some serious SLP wizardry.",
+  "Excellent choices, Agent. Field Office 47 approves this mission plan with gold stars.",
+  "You made this so personal! Your client is going to feel like today's session was built just for them."
+];
+const ANGLES=["the specific skill and level they chose","a personal detail they shared about their client","the style/theme they picked for this person","how prepared and organized they are for this session","how they're saving themselves planning time","how their client will react to practice made just for them","their clinical instinct in how they set this up","their creativity in what they asked for"];
+const FLAVORS=["a playful d20 or dice joke","a silly joke about his antenna","a goofy joke about his memory database","a joke about his loading bar or progress meter","a joke about the Field Office 47 printer","a sweet joke about his pixel heart","a joke about his battery being fully charged","a joke about adding this to his list of favorite things","no robot joke at all, just big genuine excitement","a joke about giving them a gold star or achievement badge","a joke about his Wi-Fi signal or bars","a goofy joke about doing a little robot victory lap"];
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const cheerAngle=()=>pick(ANGLES), cheerFlavor=()=>pick(FLAVORS);
+function showCheer(d){
+  const el=$("cheer"); let t=String(d.encouragement||"").trim();
+  if(!t) t=CHEERS[Math.floor(Math.random()*CHEERS.length)];
+  $("cheertext").textContent=t;
+  el.hidden=false; el.classList.remove("go-anim"); void el.offsetWidth; el.classList.add("go-anim");
+}
 function showCurriculum(d){
   const c = CURRICULA.find(x=>x.id===String(d.curriculum_id||"").trim());
   const a=$("cur");
@@ -525,7 +571,7 @@ async function build(btnEl,msgEl,label,again){
     const d = parseJSON(await askAI(cPrompt(skill,style,question,$("ans").value.trim(),avoid)));
     if(!Array.isArray(d.sections)||!d.sections.length) throw new Error("The page came back empty. Please try again.");
     if(!d.curriculum_id && lastPage) d.curriculum_id=lastPage.curriculum_id;
-    await render({style,data:d}); lastPage=d; showCurriculum(d);
+    await render({style,data:d}); lastPage=d; showCurriculum(d); showCheer(d);
     show("s3");
   }catch(err){ msgEl.className="msg err"; msgEl.textContent=err.message||"Something went wrong. Try again."; }
   busy(btnEl,false,label);
@@ -555,13 +601,13 @@ $("editbox").addEventListener("submit",async e=>{
     const d=parseJSON(await askAI(ePrompt(req)));
     if(!Array.isArray(d.sections)||!d.sections.length) throw new Error("The page came back empty. Please try again.");
     if(!d.curriculum_id && lastPage) d.curriculum_id=lastPage.curriculum_id;
-    await render({style,data:d}); lastPage=d; showCurriculum(d);
+    await render({style,data:d}); lastPage=d; showCurriculum(d); showCheer(d);
     $("editbox").hidden=true; $("again").setAttribute("aria-expanded","false");
     m.textContent="Page updated. Check it over on the right, or request another edit.";
   }catch(err){ m.className="msg err"; m.textContent=err.message||"Something went wrong. Try again."; }
   busy($("b4"),false,"Update my page");
 });
-$("fresh").addEventListener("click",()=>{ $("m3").textContent=""; $("editbox").hidden=true; $("cur").hidden=true; show("s1"); });
+$("fresh").addEventListener("click",()=>{ $("m3").textContent=""; $("editbox").hidden=true; $("cur").hidden=true; $("cheer").hidden=true; show("s1"); });
 
 // ---------- PDF ----------
 async function makePdf(){
