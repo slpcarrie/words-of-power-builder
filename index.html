@@ -47,12 +47,14 @@ textarea:focus,input:focus,button:focus-visible,.opt:focus-within{outline:3px so
 .kind b{display:block;font-size:15px}
 .kind span{display:block;color:var(--soft);font-size:12.5px;margin-top:2px}
 .kind:has(input:checked){border-color:var(--teal);background:color-mix(in srgb,var(--teal) 10%,transparent)}
+.colorpick[hidden]{display:none}
+.colorpick{grid-template-columns:repeat(auto-fit,minmax(200px,1fr));max-width:560px;margin-top:-8px}
 .kind:focus-within{outline:3px solid var(--coral);outline-offset:2px}
 .opt input{margin-top:5px;width:18px;height:18px;accent-color:var(--coral)}
 .opt b{display:block}.opt span{color:var(--soft);font-size:14px}
 .opt:has(input:checked){border-color:var(--teal);background:color-mix(in srgb,var(--teal) 10%,transparent)}
 button{font:700 16px Nunito,sans-serif;min-height:44px;padding:10px 18px;border-radius:10px;border:0;cursor:pointer}
-.go{background:var(--coral);color:#fff;width:100%}
+.go{background:var(--coral);color:#fff;width:100%;white-space:nowrap}
 .ghost{background:transparent;color:var(--teal);border:1.5px solid var(--line)}
 button:disabled{opacity:.55;cursor:wait}
 .q{font-size:18px;font-weight:700;margin:0 0 12px}
@@ -75,7 +77,9 @@ button:disabled{opacity:.55;cursor:wait}
 .lu-pop.go-anim{animation:lupop .5s ease-out both}
 .lu-pop.go-anim img{animation:luwiggle .6s ease-in-out .45s 1}
 .lu-pop.go-anim .bubble{transform-origin:0 100%;animation:bubblepop .45s ease-out .25s both}
-@media (prefers-reduced-motion:reduce){.lu-pop.go-anim,.lu-pop.go-anim img,.lu-pop.go-anim .bubble{animation:none}}
+@keyframes lubob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-6px) rotate(2deg)}}
+.lu-pop.drawing img{animation:luwiggle .6s ease-in-out .45s 1,lubob 1.6s ease-in-out 1.1s infinite}
+@media (prefers-reduced-motion:reduce){.lu-pop.drawing img,.lu-pop.go-anim,.lu-pop.go-anim img,.lu-pop.go-anim .bubble{animation:none}}
 #pdfload{display:none}
 .printing .top,.printing .wrap{display:none}
 .printing #pdfload{display:grid;place-items:center;min-height:100vh;font:800 22px "Baloo 2",sans-serif;color:var(--teal)}
@@ -244,13 +248,18 @@ button:disabled{opacity:.55;cursor:wait}
         <label class="kind"><input type="radio" name="kind" value="words"><b>Words &amp; Sentences</b><span>Word lists, phrases, sentences, sentence starters</span></label>
         <label class="kind"><input type="radio" name="kind" value="stories"><b>Stories &amp; Reading</b><span>Reading passages and stories to retell</span></label>
         <label class="kind"><input type="radio" name="kind" value="scenarios"><b>Real-Life Scenarios</b><span>Social situations, problem solving, conversation</span></label>
-        <label class="kind"><input type="radio" name="kind" value="picture"><b>Picture Scene</b><span>A coloring-page scene with questions</span></label>
+        <label class="kind"><input type="radio" name="kind" value="picture"><b>Picture Scene</b><span>A picture scene with questions</span></label>
+      </fieldset>
+      <fieldset class="kinds colorpick" id="colorpick" hidden>
+        <legend class="f">Picture style</legend>
+        <label class="kind"><input type="radio" name="pcolor" value="line" checked><b>Coloring page</b><span>Black-and-white line art, easy to print and color</span></label>
+        <label class="kind"><input type="radio" name="pcolor" value="color"><b>Full color</b><span>A bright, colorful illustration</span></label>
       </fieldset>
       <label class="f" for="skill">Target skill</label>
       <p class="help">What does this individual need to work on? The more specific you are, the better this will work.<span class="eg">(Examples: a specific sound in sentences, past tense verbs, following 2-step directions, or retelling past events in a logical way)</span></p>
       <textarea id="skill" required placeholder="e.g., /k/ at the end of words, in phrases"></textarea>
       <label class="f" for="details" style="margin-top:16px">What else should we know? <span class="opt-tag">(optional)</span></label>
-      <p class="help">Anything that helps us get it right. <span class="eg">(Examples: age or grade, reading level, uses AAC, interests, or the type of material you want, like a word list, social scenarios, or a reading passage with questions)</span></p>
+      <p class="help">Anything that helps us get it right. <span class="eg">(Examples: age or level, interests, etc.)</span></p>
       <textarea id="details" class="short" placeholder="e.g., 9th grader, reads at a 2nd grade level, wants longer social scenarios about texting friends"></textarea>
       <label class="f" style="margin-top:16px">Choose a style</label>
       <div class="styles">
@@ -497,7 +506,7 @@ async function toJpeg(src){
 }
 async function drawPicture(prompt){
   if(!onGithub && await getSampler()) throw new Error("Picture scenes are drawn on your live site. This test copy can’t make pictures.");
-  const r=await fetch(IMAGE_ENDPOINT,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({prompt})});
+  const r=await fetch(IMAGE_ENDPOINT,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({prompt,color:pcolor==="color"})});
   let j={}; try{ j=await r.json(); }catch(e){}
   if(!r.ok||!j.b64) throw new Error(j.error||"The picture couldn’t be drawn this time.");
   return await toJpeg(`data:${j.mime||"image/png"};base64,${j.b64}`);
@@ -509,6 +518,7 @@ async function drawScenes(d,msgEl,old){
     if(prev){ s.image=prev.image; continue; }
     if(!s.prompt){ s.imageError="No picture description came back. Click Request an edit and ask it to redraw the picture."; continue; }
     if(msgEl){ msgEl.className="msg"; msgEl.textContent="Drawing your picture scene! It takes about a minute, but it’ll be worth the wait."; }
+    showDrawing();
     try{ s.image=await drawPicture(s.prompt); delete s.imageError; }
     catch(e){ s.imageError=(e.message||"The picture couldn’t be drawn.")+" You can click Request an edit and ask to redraw the picture."; }
   }
@@ -566,7 +576,7 @@ FORMAT. Use 1–4 sections, choosing whichever types best fit the request. The m
 - "frame": a sentence starter with ___ blanks in "frame"(≤12 words), plus 6–12 example items {"icon","text"(≤5 words)}.
 - "scenario": social or problem-solving situations. 2–6 items {"icon","text"(situation, length fits the level),"questions":["…","…"](1–3 follow-ups)}.
 - "passage": a reading/listening passage with questions. {"icon"(one emoji for the topic),"text"(the passage; separate paragraphs with a blank line; length and vocabulary fit the reading level),"items":[{"text":question}](3–8 questions)}.
-- "scene": ONLY when the clinician chose Picture Scene. One picture that an illustrator will draw as black-and-white coloring-page line art. {"title","how","prompt"(a clear description for the illustrator, 60–130 words: set it in ${SCENE_SETTING[style]}; name 4–10 people, animals and objects, where each one is and what each one is doing; everything your questions ask about must be clearly visible; friendly, simple, diverse characters; nothing scary; NO text, signs, labels, letters or numbers anywhere in the picture),"items":[{"text":question}](6–10 questions or prompts about the picture that practice the target skill: e.g. WH questions, describing, prepositions, verbs, inferencing, or "find and say everything you see that starts with S" — and if you ask for target-sound words, make sure several of those objects are in the scene)}.
+- "scene": ONLY when the clinician chose Picture Scene. One picture that an illustrator will draw as ${pcolor==="color"?"a bright full-color illustration":"black-and-white coloring-page line art"}. {"title","how","prompt"(a clear description for the illustrator, 60–130 words: set it in ${SCENE_SETTING[style]}; name 4–10 people, animals and objects, where each one is and what each one is doing; everything your questions ask about must be clearly visible; friendly, simple, diverse characters; nothing scary; NO text, signs, labels, letters or numbers anywhere in the picture),"items":[{"text":question}](6–10 questions or prompts about the picture that practice the target skill: e.g. WH questions, describing, prepositions, verbs, inferencing, or "find and say everything you see that starts with S" — and if you ask for target-sound words, make sure several of those objects are in the scene)}.
 - "choices": structured questions with answer choices (great for AAC, early language, comprehension). 6–12 items {"icon","text"(question),"choices":[{"icon","text"}](2–4 short answers)}.
 Each section has "title"(≤5 words) and "how"(≤14 words: a quick direction, e.g. ${teen?"\"Say each one 3 times. Check a box each time.\"":"\"Say each word 3 times. Touch a dot each time!\""}).
 The player mostly says, points, touches, circles or checks; don't ask them to write unless the clinician asked for it. Never say "charge up", "reps" or "a set of reps".
@@ -588,7 +598,7 @@ ${avoid&&avoid.length?`This is a NEW VERSION. The last page used these items; ch
 }
 
 // ---------- flow ----------
-let skill="", style="f", question="", details="", kind="best";
+let skill="", style="f", question="", details="", kind="best", pcolor="line";
 const KINDS={
   best:{label:"Best fit",rule:"The clinician chose BEST FIT: choose whichever formats best fit the skill and request. Don't use the \"scene\" type."},
   words:{label:"Words & Sentences",rule:"The clinician chose WORDS & SENTENCES: use only \"grid\", \"list\" and/or \"frame\" sections (\"choices\" is fine if they need structured, AAC-friendly practice)."},
@@ -604,7 +614,7 @@ const busy = (btn,on,label) => { btn.disabled=on; btn.innerHTML = on?`<span clas
 
 $("s1").addEventListener("submit",async e=>{
   e.preventDefault();
-  skill=$("skill").value.trim(); details=$("details").value.trim(); kind=(document.querySelector("input[name=kind]:checked")||{}).value||"best"; style=document.querySelector("input[name=sty]:checked").value;
+  skill=$("skill").value.trim(); details=$("details").value.trim(); kind=(document.querySelector("input[name=kind]:checked")||{}).value||"best"; pcolor=(document.querySelector("input[name=pcolor]:checked")||{}).value||"line"; style=document.querySelector("input[name=sty]:checked").value;
   if(!skill){ $("m1").textContent="Add a target skill first."; return; }
   $("m1").className="msg"; $("m1").textContent="";
   busy($("b1"),true,"Thinking…");
@@ -622,6 +632,8 @@ $("s1").addEventListener("submit",async e=>{
   busy($("b1"),false,"Next");
 });
 $("back").addEventListener("click",()=>show("s1"));
+const syncColorPick=()=>{ const k=(document.querySelector("input[name=kind]:checked")||{}).value; $("colorpick").hidden = k!=="picture"; };
+document.querySelectorAll("input[name=kind]").forEach(r=>r.addEventListener("change",syncColorPick)); syncColorPick();
 
 let lastPage = null;
 const CHEERS=[
@@ -638,7 +650,23 @@ const ANGLES=["the specific skill and level they chose","a personal detail they 
 const FLAVORS=["a playful d20 or dice joke","a silly joke about his antenna","a goofy joke about his memory database","a joke about his loading bar or progress meter","a joke about the Field Office 47 printer","a sweet joke about his pixel heart","a joke about his battery being fully charged","a joke about adding this to his list of favorite things","no robot joke at all, just big genuine excitement","a joke about giving them a gold star or achievement badge","a joke about his Wi-Fi signal or bars","a goofy joke about doing a little robot victory lap"];
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 const cheerAngle=()=>pick(ANGLES), cheerFlavor=()=>pick(FLAVORS);
+const DRAW_LINES=[
+  "Ooh, I'm drawing your picture scene now! It takes about a minute. Artists need time, and so do robots who think they're artists.",
+  "Sharpening my digital pencils… Your picture will be ready in about a minute. I promise it's worth the wait!",
+  "Drawing time! Give me about a minute. I'm trying very hard not to give everyone antennas.",
+  "I'm sketching your scene now, about a minute to go! Fun fact: I've never once colored outside the lines. I don't have hands.",
+  "Hold on to your d20! I'm drawing your picture, and it takes about a minute.",
+  "Your scene is on my drawing board! About one minute. Feel free to hum some elevator music.",
+  "Drawing… drawing… still drawing! Pictures take me about a minute, but this one's going to be good.",
+  "I'm putting my very best pixels into this picture. About a minute, and then it's coloring time!"
+];
+function showDrawing(){
+  const el=$("cheer");
+  $("cheertext").textContent=pick(pcolor==="color"?DRAW_LINES.filter(l=>!/color/i.test(l)):DRAW_LINES);
+  el.hidden=false; el.classList.remove("go-anim"); void el.offsetWidth; el.classList.add("go-anim","drawing");
+}
 function showCheer(d){
+  $("cheer").classList.remove("drawing");
   const el=$("cheer"); let t=String(d.encouragement||"").trim();
   if(!t) t=CHEERS[Math.floor(Math.random()*CHEERS.length)];
   $("cheertext").textContent=t;
