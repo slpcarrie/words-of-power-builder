@@ -180,6 +180,10 @@ button:disabled{opacity:.55;cursor:wait}
 .sq-schwa .opts>span{border-color:var(--schwa-teal);border-radius:var(--radius-chip)}
 .sq-plain .psg{background:var(--hills-lilac)}
 .scc .qq+.qq{margin-top:2px}
+.wp-main>.qrow+.qrow{margin-top:calc(-14px*var(--s,1))}
+.wp-main>.sec+.qrow{margin-top:calc(-8px*var(--s,1))}
+.sq-schwa .lst.qrow.odd .li{background:var(--schwa-zebra)}
+.sq-schwa .lst.qrow.even .li{background:none}
 .scene{display:flex;justify-content:center;margin-bottom:8px}
 .scene-img{display:block;max-width:100%;max-height:calc(430px*var(--s,1));width:auto;height:auto;border-radius:10px;border:2px solid}
 .scene-ph{width:100%;height:calc(300px*var(--s,1));border:2px dashed;border-radius:10px;display:grid;place-content:center;text-align:center;gap:6px;padding:20px}
@@ -406,35 +410,48 @@ function pageHTML(style,d,secs,o){
 
 let current = null;
 const overflows = page => { const m=page.querySelector(".wp-main"); return m.scrollHeight>m.clientHeight+1; };
+// Wait for pictures to load before measuring, or the page looks emptier than it is.
+const settle = async el => { await Promise.all([...el.querySelectorAll("img")].map(i=>i.decode?i.decode().catch(()=>{}):null)); };
+// Shrink text a little (down to `min`) to make a page fit. Returns the scale that fits, or 0.
+function fitScale(page,min){
+  let s=1; page.style.setProperty("--s",s);
+  while(overflows(page) && s>min){ s=+(s-0.04).toFixed(2); page.style.setProperty("--s",s); }
+  return overflows(page)?0:s;
+}
+// Each question is its own piece, so a long list can break between questions across pages.
+const qrows = items => (items||[]).map((i,n)=>`<div class="lst qrow ${n%2?"even":"odd"}"><div class="li"><div class="num">${n+1}</div><div class="t">${esc(i.text)}</div>${pips(1)}</div></div>`);
 async function render(cur){
   current = cur;
   const d=cur.data, style=cur.style, cap=$("cap");
-  const all=(d.sections||[]).slice(0,6).map(secHTML);
-  const htmls=[]; let rest=all.slice(), pageNo=0;
+  // A picture scene is two pieces (the picture, then its questions) so the questions can continue on the next page if needed.
+  const parts=(d.sections||[]).slice(0,6).flatMap(s=> s.type==="scene" ? [secHTML({...s,items:[]}), ...qrows(s.items)] : [secHTML(s)]).filter(Boolean);
+  const pages=[]; let rest=parts.slice(), pageNo=0;
   try{ await document.fonts.ready; }catch(e){}
-  while(rest.length && pageNo<3){
+  while(rest.length){
     pageNo++;
-    let take=rest.length;
-    if(pageNo<3){
-      for(; take>1; take--){
-        cap.innerHTML=pageHTML(style,d,rest.slice(0,take).join(""),{first:pageNo===1,last:take===rest.length,pageNo});
-        if(!overflows(cap.firstElementChild)) break;
-      }
+    let take=rest.length, scale=0;
+    const lastChance = pageNo>=3;
+    for(; take>=1; take--){
+      cap.innerHTML=pageHTML(style,d,rest.slice(0,take).join(""),{first:pageNo===1,last:take===rest.length,pageNo});
+      await settle(cap);
+      // Everything left fits with a little extra shrinking? Keep it on this page rather than start a nearly empty one.
+      const min = (take===1||lastChance) ? 0.6 : (take===rest.length ? 0.74 : 0.84);
+      scale=fitScale(cap.firstElementChild, min);
+      if(scale || lastChance) break;
     }
-    htmls.push({secs:rest.slice(0,take).join(""), last:take===rest.length, pageNo});
+    if(take<1) take=1;
+    if(lastChance) take=rest.length;
+    pages.push({secs:rest.slice(0,take).join(""), last:take===rest.length, pageNo});
     rest=rest.slice(take);
   }
-  cap.innerHTML=htmls.map(p=>pageHTML(style,d,p.secs,{first:p.pageNo===1,last:p.last,pageNo:p.pageNo})).join("");
-  const scales=[];
-  for(const page of cap.children){
-    let s=1; page.style.setProperty("--s",s);
-    while(overflows(page) && s>0.6){ s=+(s-0.04).toFixed(2); page.style.setProperty("--s",s); }
-    scales.push(s);
-  }
+  cap.innerHTML=pages.map(p=>pageHTML(style,d,p.secs,{first:p.pageNo===1,last:p.last,pageNo:p.pageNo})).join("");
+  await settle(cap);
+  const scales=[...cap.children].map(page=>fitScale(page,0.6)||0.6);
+  [...cap.children].forEach((p,i)=>p.style.setProperty("--s",scales[i]));
   document.querySelector(".wrap").classList.add("has-page");
   const pv=$("pv"); pv.classList.remove("empty"); pv.style.height=""; pv.innerHTML=cap.innerHTML;
   [...pv.children].forEach((p,i)=>p.style.setProperty("--s",scales[i]));
-  $("pvnote").textContent = THEME[style].title + (htmls.length>1?` · ${htmls.length} pages`:"");
+  $("pvnote").textContent = THEME[style].title + (pages.length>1?` · ${pages.length} pages`:"");
   fit();
 }
 function fit(){
