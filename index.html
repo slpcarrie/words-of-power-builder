@@ -227,7 +227,7 @@ button:disabled{opacity:.55;cursor:wait}
 <div id="pdfload">Building your PDF…</div>
 <header class="top">
   <h1>Step 1: Print Out a Practice Page</h1>
-  <p>Use this tool to create a practice page for the skill they need to work on. You’ll use it during your session. <a href="https://hub.speechandlanguagekids.com/collections/2624623?sort=by_hosts" target="_blank" rel="noopener">Or, use one of our pre-built therapy curriculums with scaffolded support and weeks worth of activities in one packet.</a></p>
+  <p>Use this tool to create a practice page for the skill they need to work on. You’ll use it during your session. <a href="https://hub.speechandlanguagekids.com/collections/2624623?sort=by_hosts" target="_blank" rel="noopener">Or, Print out a Pre-Built Therapy Curriculum</a></p>
 </header>
 
 <div class="wrap">
@@ -491,7 +491,7 @@ async function drawScenes(d,msgEl,old){
     const prev = old && (old.sections||[]).find(o=>o.type==="scene" && o.prompt===s.prompt && o.image);
     if(prev){ s.image=prev.image; continue; }
     if(!s.prompt){ s.imageError="No picture description came back. Click Request an edit and ask it to redraw the picture."; continue; }
-    if(msgEl){ msgEl.className="msg"; msgEl.textContent="Drawing your picture scene. This takes about 20–40 seconds…"; }
+    if(msgEl){ msgEl.className="msg"; msgEl.textContent="Drawing your picture scene! It takes about a minute, but it’ll be worth the wait."; }
     try{ s.image=await drawPicture(s.prompt); delete s.imageError; }
     catch(e){ s.imageError=(e.message||"The picture couldn’t be drawn.")+" You can click Request an edit and ask to redraw the picture."; }
   }
