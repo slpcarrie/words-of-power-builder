@@ -834,12 +834,13 @@ function systemBrowserLink(url){
 }
 function showAppHint(url){
   const p=$("apphint");
-  if(!(isIOS||isAndroid)){ p.hidden=true; return; }
-  if(!url){ p.hidden=true; return; }
+  if(!(isIOS||isAndroid) || !url){ p.hidden=true; return; }
+  // The Mighty app opens links in its own viewer, which can't print. The PDF has a real web address,
+  // so the viewer's "open in browser" button hands that exact PDF to the browser, where printing works.
   p.innerHTML = isIOS
-    ? 'Your PDF opens in <b>Safari</b>, where you can tap <b>Share</b> → <b>Print</b>. Didn’t open? <a target="_blank" rel="noopener">Open it here instead</a>, then tap the <b>compass icon</b> at the bottom to switch to Safari.'
-    : 'Your PDF opens in your <b>browser</b>, where you can print it. Didn’t open? <a target="_blank" rel="noopener">Open it here instead</a>, then choose <b>Open in browser</b> (often in the ⋮ menu).';
-  p.querySelector("a").href=url; p.hidden=false;
+    ? '<b>Printing from the app?</b> When your PDF opens, tap the <b>compass icon</b> at the bottom of the window. It opens in Safari, where you can tap <b>Share</b> → <b>Print</b>.'
+    : '<b>Printing from the app?</b> When your PDF opens, choose <b>Open in browser</b> (often in the ⋮ menu), then print from there.';
+  p.hidden=false;
 }
 async function preparePdf(){
   if(!embedded()) return;
@@ -857,7 +858,7 @@ async function preparePdf(){
   if(job!==pdfJob) return; // a newer version of the page replaced this one
   if(!url) url=printLink(); // backup: rebuild the page in a new browser tab
   const saved = url.startsWith("https://") && !url.includes("#print=");
-  a.href = saved ? systemBrowserLink(url) : url; a.removeAttribute("aria-disabled"); a.textContent="Download PDF";
+  a.href = url; a.removeAttribute("aria-disabled"); a.textContent="Download PDF";
   showAppHint(saved ? url : "");
   if(pendingWin && !pendingWin.closed){ try{ pendingWin.location.href=url; }catch(e){} }
   pendingWin=null;
