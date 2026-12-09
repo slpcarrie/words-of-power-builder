@@ -66,6 +66,9 @@ button:disabled{opacity:.55;cursor:wait}
 .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.row>*{flex:1 1 140px}
 .msg{margin-top:12px;font-size:14px;color:var(--soft);min-height:1.4em}
 .msg.err{color:var(--coral)}
+.linkbtn{display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:10px;text-decoration:none;font:700 16px Nunito,sans-serif}
+.linkbtn[hidden]{display:none}
+.linkbtn[aria-disabled="true"]{opacity:.6;cursor:progress}
 .openpdf{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:10px 22px;margin:4px 0 6px;border-radius:10px;background:var(--teal);color:#fff;font:800 17px Nunito,sans-serif;text-decoration:none}
 .openpdf:hover,.openpdf:focus-visible{background:var(--coral)}
 .openhint{display:block;font-size:13.5px;color:var(--soft)}
@@ -305,6 +308,7 @@ button:disabled{opacity:.55;cursor:wait}
       <p class="q">Your page is ready.</p>
       <p class="help">This worksheet was created by AI. There may be errors or things may not look quite right. Please check it over before using! Feel free to click &ldquo;Request an Edit&rdquo; to tell it what to change. Or, click &ldquo;New page&rdquo; and try asking for it in a different way.</p>
       <button class="go" id="dl" type="button">Download PDF</button>
+      <a class="go linkbtn" id="dllink" target="_blank" rel="noopener" hidden>Download PDF</a>
       <div class="row">
         <button class="ghost" type="button" id="again" aria-expanded="false" aria-controls="editbox">Request an edit</button>
         <button class="ghost" type="button" id="fresh">New page</button>
@@ -731,7 +735,7 @@ async function build(btnEl,msgEl,label,again){
     if(!Array.isArray(d.sections)||!d.sections.length) throw new Error("The page came back empty. Please try again.");
     if(!d.curriculum_id && lastPage) d.curriculum_id=lastPage.curriculum_id;
     if(d.sections.some(s=>s.type==="scene")){ busy(btnEl,true,"Drawing your picture…"); await drawScenes(d,msgEl,null); }
-    await render({style,data:d}); lastPage=d; showCurriculum(d); showCheer(d);
+    await render({style,data:d}); lastPage=d; showCurriculum(d); showCheer(d); preparePdf();
     show("s3");
   }catch(err){ msgEl.className="msg err"; msgEl.textContent=err.message||"Something went wrong. Try again."; }
   busy(btnEl,false,label);
@@ -762,7 +766,7 @@ $("editbox").addEventListener("submit",async e=>{
     if(!Array.isArray(d.sections)||!d.sections.length) throw new Error("The page came back empty. Please try again.");
     if(!d.curriculum_id && lastPage) d.curriculum_id=lastPage.curriculum_id;
     if(d.sections.some(s=>s.type==="scene")){ if(/redraw|new picture|different picture|another picture/i.test(req)) (lastPage.sections||[]).forEach(s=>{ if(s.type==="scene") s.prompt="(redraw)"; }); busy($("b4"),true,"Drawing…"); await drawScenes(d,m,lastPage); }
-    await render({style,data:d}); lastPage=d; showCurriculum(d); showCheer(d);
+    await render({style,data:d}); lastPage=d; showCurriculum(d); showCheer(d); preparePdf();
     $("editbox").hidden=true; $("again").setAttribute("aria-expanded","false");
     m.textContent="Page updated. Check it over on the right, or request another edit.";
   }catch(err){ m.className="msg err"; m.textContent=err.message||"Something went wrong. Try again."; }
@@ -807,29 +811,41 @@ async function savePdf(m){
   $("dl").disabled=false;
 }
 const PDF_ENDPOINT = API_ENDPOINT.replace(/\/generate$/,"/pdf");
-$("dl").addEventListener("click",async()=>{
+// Embedded (the Hub website or the Mighty app): downloads are blocked and the app can't open PDFs
+// made on the fly. So as soon as a page is ready, the PDF is saved to a real web address in the
+// background, and the Download PDF button becomes a plain link to it: one tap opens it in their browser.
+const embedded = () => inFrame && !(window.claude && typeof window.claude.use==="function");
+let pdfJob=0, pendingWin=null;
+async function preparePdf(){
+  if(!embedded()) return;
+  const job=++pdfJob, a=$("dllink");
+  $("dl").hidden=true; a.hidden=false;
+  a.removeAttribute("href"); a.setAttribute("aria-disabled","true"); a.innerHTML='<span class="spin"></span>Preparing your PDF…';
+  let url="";
+  try{
+    const {blob,filename}=await makePdf();
+    const r=await fetch(PDF_ENDPOINT+"?name="+encodeURIComponent(filename),{method:"POST",headers:{"content-type":"application/pdf"},body:blob});
+    let j={}; try{ j=await r.json(); }catch(e){}
+    if(r.ok && typeof j.url==="string" && j.url.startsWith("https://")) url=j.url;
+  }catch(e){}
+  if(job!==pdfJob) return; // a newer version of the page replaced this one
+  if(!url) url=printLink(); // backup: rebuild the page in a new browser tab
+  a.href=url; a.removeAttribute("aria-disabled"); a.textContent="Download PDF";
+  if(pendingWin && !pendingWin.closed){ try{ pendingWin.location.href=url; }catch(e){} }
+  pendingWin=null;
+}
+$("dllink").addEventListener("click",e=>{
+  const a=$("dllink");
+  if(a.getAttribute("aria-disabled")==="true"){
+    // Clicked before it was ready: open a tab now and send it to the PDF when it's saved.
+    e.preventDefault();
+    try{ pendingWin=window.open("about:blank","_blank"); }catch(err){ pendingWin=null; }
+    if(!pendingWin){ $("m3").className="msg"; $("m3").textContent="Almost ready… tap Download PDF again in a moment."; }
+  }
+});
+$("dl").addEventListener("click",()=>{
   const m=$("m3");
   if(!current){ m.className="msg err"; m.textContent="Make a page first."; return; }
-  const viaClaude = window.claude && typeof window.claude.use==="function";
-  if(inFrame && !viaClaude){
-    // Embedded (the Hub website or the Mighty app): downloads are blocked and the app can't open
-    // PDFs made on the fly. So save the PDF to a real web address, then let them open it in their browser.
-    m.className="msg"; m.textContent="Getting your PDF ready…"; $("dl").disabled=true;
-    try{
-      const {blob,filename}=await makePdf();
-      const r=await fetch(PDF_ENDPOINT+"?name="+encodeURIComponent(filename),{method:"POST",headers:{"content-type":"application/pdf"},body:blob});
-      let j={}; try{ j=await r.json(); }catch(e){}
-      if(!r.ok || typeof j.url!=="string" || !j.url.startsWith("https://")) throw new Error(j.error||"save failed");
-      m.innerHTML='<a class="openpdf" target="_blank" rel="noopener">Open your PDF</a><span class="openhint">It opens in your browser, where you can print it or save it.</span>';
-      m.querySelector("a").href=j.url;
-    }catch(err){
-      // Backup: rebuild the page in a new browser tab.
-      m.className="msg"; m.innerHTML='<a class="openpdf" target="_blank" rel="noopener">Open your PDF</a><span class="openhint">It opens in a new tab, where you can print it or save it.</span>';
-      m.querySelector("a").href=printLink();
-    }
-    $("dl").disabled=false;
-    return;
-  }
   savePdf(m);
 });
 function showPdfView(blob,images,filename){
