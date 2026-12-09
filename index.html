@@ -40,7 +40,8 @@ textarea.short{min-height:88px}
 textarea:focus,input:focus,button:focus-visible,.opt:focus-within{outline:3px solid var(--coral);outline-offset:2px}
 .styles{display:grid;gap:10px;margin:8px 0 18px}
 .opt{display:flex;gap:12px;align-items:flex-start;border:1.5px solid var(--line);border-radius:12px;padding:12px;cursor:pointer}
-.kinds{border:0;padding:0;margin:0 0 18px;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.kinds{border:0;padding:0;margin:0 0 18px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+@media(min-width:700px){.kinds:not(.colorpick){grid-template-columns:repeat(3,minmax(0,1fr))}}
 .kinds legend{padding:0;margin-bottom:8px}
 .kind{position:relative;display:block;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px 10px 36px;cursor:pointer;line-height:1.3}
 .kind input{position:absolute;left:12px;top:12px;width:17px;height:17px;margin:0;accent-color:var(--coral)}
@@ -184,6 +185,17 @@ button:disabled{opacity:.55;cursor:wait}
 .sq-schwa .opts>span{border-color:var(--schwa-teal);border-radius:var(--radius-chip)}
 .sq-plain .psg{background:var(--hills-lilac)}
 .scc .qq+.qq{margin-top:2px}
+.gm-meta{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:calc(14px*var(--s,1));margin:0 0 6px}
+.gm-h{margin:calc(10px*var(--s,1)) 0 4px;font-size:calc(15px*var(--s,1))}
+.gm-goals{display:grid;grid-template-columns:repeat(var(--n,1),1fr);gap:8px}
+.gm-goal{border:2px solid;border-radius:var(--radius-panel);padding:8px 12px}
+.gm-goal b{display:block;font-size:calc(15px*var(--s,1))}
+.gm-goal p{margin:2px 0 6px;font-size:calc(13.5px*var(--s,1));line-height:1.4}
+.gm-goal .ex{justify-content:flex-start}
+.gm-goal .dots{justify-content:flex-start;margin-top:8px}
+.gm-tips{margin:0;padding-left:20px;font-size:calc(13.5px*var(--s,1));line-height:1.45}
+.sq-hills .gm-goal{border-color:var(--hills-roll-tint)}.sq-hills .gm-h{color:var(--hills-teal-deep)}
+.sq-schwa .gm-goal{border-color:var(--schwa-ink);border-radius:var(--radius-card);box-shadow:0 3px 0 var(--schwa-teal)}.sq-schwa .gm-h{font-family:var(--font-schwa-mono);text-transform:uppercase;letter-spacing:.06em;font-size:calc(12px*var(--s,1))}
 .wp-main>.qrow+.qrow{margin-top:calc(-14px*var(--s,1))}
 .wp-main>.sec+.qrow{margin-top:calc(-8px*var(--s,1))}
 .sq-schwa .lst.qrow.odd .li{background:var(--schwa-zebra)}
@@ -249,6 +261,7 @@ button:disabled{opacity:.55;cursor:wait}
         <label class="kind"><input type="radio" name="kind" value="stories"><b>Stories &amp; Reading</b><span>Reading passages and stories to retell</span></label>
         <label class="kind"><input type="radio" name="kind" value="scenarios"><b>Real-Life Scenarios</b><span>Social situations, problem solving, conversation</span></label>
         <label class="kind"><input type="radio" name="kind" value="picture"><b>Picture Scene</b><span>A picture scene with questions</span></label>
+        <label class="kind"><input type="radio" name="kind" value="game"><b>No-Prep Game or Challenge</b><span>A quick game you can run with no materials</span></label>
       </fieldset>
       <fieldset class="kinds colorpick" id="colorpick" hidden>
         <legend class="f">Picture style</legend>
@@ -371,6 +384,12 @@ function secHTML(s){
     const img = ok ? `<img class="scene-img" src="${s.image}" alt="Picture scene">`
       : `<div class="scene-ph"><b>Picture scene</b><span>${esc(s.imageError||"The picture is being drawn…")}</span></div>`;
     body=`<div class="scene">${img}</div>${items.length?`<div class="lst">${items.map((i,n)=>`<div class="li"><div class="num">${n+1}</div><div class="t">${esc(i.text)}</div>${pips(1)}</div>`).join("")}</div>`:""}`;
+  }else if(s.type==="game"){
+    const steps=Array.isArray(s.steps)?s.steps:[], goals=Array.isArray(s.goals)?s.goals:[], tips=Array.isArray(s.tips)?s.tips:[];
+    body=`<div class="gm-meta"><span><b>You need:</b> nothing but this page</span>${s.players?`<span><b>Players:</b> ${esc(s.players)}</span>`:""}</div>
+      ${steps.length?`<h3 class="gm-h">How to play</h3><div class="lst">${steps.map((t,n)=>`<div class="li"><div class="num">${n+1}</div><div class="t">${esc(t)}</div></div>`).join("")}</div>`:""}
+      ${goals.length?`<h3 class="gm-h">${goals.length>1?"Practice for each goal":"How to practice"}</h3><div class="gm-goals" style="--n:${goals.length>1?2:1}">${goals.map(g=>`<div class="gm-goal"><b>${esc(g.skill)}</b><p>${esc(g.practice)}</p>${(Array.isArray(g.examples)&&g.examples.length)?`<div class="ex">${g.examples.slice(0,6).map(x=>`<span>${esc(x)}</span>`).join("")}</div>`:""}${pips(5)}</div>`).join("")}</div>`:""}
+      ${tips.length?`<h3 class="gm-h">Make it easier or harder</h3><ul class="gm-tips">${tips.map(t=>`<li>${esc(t)}</li>`).join("")}</ul>`:""}`;
   }else if(s.type==="choices"){
     body=`<div class="lst">${items.map(i=>`<div class="chq"><div class="ic">${esc(i.icon)}</div><div class="t">${esc(i.text)}</div><div class="opts">${(Array.isArray(i.choices)?i.choices:[]).slice(0,4).map(c=>`<span>${c.icon?`<span class="ic">${esc(c.icon)}</span>`:""}${esc(c.text)}</span>`).join("")}</div></div>`).join("")}</div>`;
   }else{
@@ -577,6 +596,7 @@ FORMAT. Use 1–4 sections, choosing whichever types best fit the request. The m
 - "scenario": social or problem-solving situations. 2–6 items {"icon","text"(situation, length fits the level),"questions":["…","…"](1–3 follow-ups)}.
 - "passage": a reading/listening passage with questions. {"icon"(one emoji for the topic),"text"(the passage; separate paragraphs with a blank line; length and vocabulary fit the reading level),"items":[{"text":question}](3–8 questions)}.
 - "scene": ONLY when the clinician chose Picture Scene. One picture that an illustrator will draw as ${pcolor==="color"?"a bright full-color illustration":"black-and-white coloring-page line art"}. {"title","how","prompt"(a clear description for the illustrator, 60–130 words: set it in ${SCENE_SETTING[style]}; name 4–10 people, animals and objects, where each one is and what each one is doing; everything your questions ask about must be clearly visible; friendly, simple, diverse characters; nothing scary; NO text, signs, labels, letters or numbers anywhere in the picture),"items":[{"text":question}](6–10 questions or prompts about the picture that practice the target skill: e.g. WH questions, describing, prepositions, verbs, inferencing, or "find and say everything you see that starts with S" — and if you ask for target-sound words, make sure several of those objects are in the scene)}.
+- "game": ONLY when the clinician chose No-Prep Game or Challenge. {"title"(a fun game name, ≤6 words),"how"(one-line pitch of the game, ≤20 words),"players"(e.g. "1 student + you" or "2–5 players"),"steps":[3–7 short, clear how-to-play steps, each ≤25 words],"goals":[{"skill"(the goal in ≤7 words),"practice"(how this player practices that goal during the game, ≤35 words),"examples":[2–5 short example targets, words or sentences, for that goal]}](one entry per goal they listed),"tips":[2–3 short ways to make it easier or harder, each ≤18 words]}. Fit the voice and theme of the page style. Keep it truly no-prep.
 - "choices": structured questions with answer choices (great for AAC, early language, comprehension). 6–12 items {"icon","text"(question),"choices":[{"icon","text"}](2–4 short answers)}.
 Each section has "title"(≤5 words) and "how"(≤14 words: a quick direction, e.g. ${teen?"\"Say each one 3 times. Check a box each time.\"":"\"Say each word 3 times. Touch a dot each time!\""}).
 The player mostly says, points, touches, circles or checks; don't ask them to write unless the clinician asked for it. Never say "charge up", "reps" or "a set of reps".
@@ -600,10 +620,11 @@ ${avoid&&avoid.length?`This is a NEW VERSION. The last page used these items; ch
 // ---------- flow ----------
 let skill="", style="f", question="", details="", kind="best", pcolor="line";
 const KINDS={
-  best:{label:"Best fit",rule:"The clinician chose BEST FIT: choose whichever formats best fit the skill and request. Don't use the \"scene\" type."},
+  best:{label:"Best fit",rule:"The clinician chose BEST FIT: choose whichever formats best fit the skill and request. Don't use the \"scene\" or \"game\" types."},
   words:{label:"Words & Sentences",rule:"The clinician chose WORDS & SENTENCES: use only \"grid\", \"list\" and/or \"frame\" sections (\"choices\" is fine if they need structured, AAC-friendly practice)."},
   stories:{label:"Stories & Reading",rule:"The clinician chose STORIES & READING: build the page around \"passage\" and/or \"sequence\" sections, plus a \"list\" of retell or comprehension prompts if helpful (\"choices\" is fine for AAC/structured practice)."},
   scenarios:{label:"Real-Life Scenarios",rule:"The clinician chose REAL-LIFE SCENARIOS: build the page around \"scenario\" sections, plus optionally one \"list\" of extra practice lines (\"choices\" is fine for AAC/structured practice)."},
+  game:{label:"No-Prep Game or Challenge",rule:"The clinician chose NO-PREP GAME OR CHALLENGE: start with exactly ONE \"game\" section: a simple, fun game or challenge they can run right now with NO special materials (no dice, cards, boards, props, screens or printing beyond this page; just voices, bodies, the room and this page). It must target the skill at the level they described. If the target skill lists MORE THAN ONE goal (e.g., several clients' goals in a group), the same game must work for every goal: give each goal its own entry in \"goals\" explaining how that player practices during the game. You may add one short \"list\" or \"grid\" of practice items after it if the game uses them."},
   picture:{label:"Picture Scene",rule:"The clinician chose PICTURE SCENE: start with exactly ONE \"scene\" section. You may add one short \"grid\" or \"list\" section after it, but the scene is the star."}
 };
 const SCENE_SETTING={f:"the Magical Hills of Alveolar Ridge: a cozy fantasy village with rolling hills, mushroom houses, friendly gnomes and gentle magical creatures (don't include a specific named character)",
