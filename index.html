@@ -68,6 +68,9 @@ button:disabled{opacity:.55;cursor:wait}
 .msg.err{color:var(--coral)}
 .linkbtn{display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:10px;text-decoration:none;font:700 16px Nunito,sans-serif}
 .linkbtn[hidden]{display:none}
+.apphint{margin:8px 0 0;padding:10px 12px;border-radius:10px;background:color-mix(in srgb,var(--teal) 9%,transparent);font-size:14px;line-height:1.45}
+.apphint[hidden]{display:none}
+.apphint a{color:var(--teal);font-weight:800}
 .linkbtn[aria-disabled="true"]{opacity:.6;cursor:progress}
 .openpdf{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:10px 22px;margin:4px 0 6px;border-radius:10px;background:var(--teal);color:#fff;font:800 17px Nunito,sans-serif;text-decoration:none}
 .openpdf:hover,.openpdf:focus-visible{background:var(--coral)}
@@ -309,6 +312,7 @@ button:disabled{opacity:.55;cursor:wait}
       <p class="help">This worksheet was created by AI. There may be errors or things may not look quite right. Please check it over before using! Feel free to click &ldquo;Request an Edit&rdquo; to tell it what to change. Or, click &ldquo;New page&rdquo; and try asking for it in a different way.</p>
       <button class="go" id="dl" type="button">Download PDF</button>
       <a class="go linkbtn" id="dllink" target="_blank" rel="noopener" hidden>Download PDF</a>
+      <p class="apphint" id="apphint" hidden></p>
       <div class="row">
         <button class="ghost" type="button" id="again" aria-expanded="false" aria-controls="editbox">Request an edit</button>
         <button class="ghost" type="button" id="fresh">New page</button>
@@ -816,8 +820,27 @@ const PDF_ENDPOINT = API_ENDPOINT.replace(/\/generate$/,"/pdf");
 // background, and the Download PDF button becomes a plain link to it: one tap opens it in their browser.
 const embedded = () => inFrame && !(window.claude && typeof window.claude.use==="function");
 let pdfJob=0, pendingWin=null;
+const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform==="MacIntel" && navigator.maxTouchPoints>1);
+const isAndroid = /Android/i.test(navigator.userAgent);
+// Phones and tablets: the Mighty app opens normal links in its own window, which can't print.
+// These special links ask the system to open the PDF in Safari (iPhone/iPad) or the regular browser (Android).
+function systemBrowserLink(url){
+  if(isIOS) return "x-safari-"+url;
+  if(isAndroid) return "intent://"+url.replace(/^https:\/\//,"")+"#Intent;scheme=https;action=android.intent.action.VIEW;end";
+  return url;
+}
+function showAppHint(url){
+  const p=$("apphint");
+  if(!(isIOS||isAndroid)){ p.hidden=true; return; }
+  if(!url){ p.hidden=true; return; }
+  p.innerHTML = isIOS
+    ? 'Your PDF opens in <b>Safari</b>, where you can tap <b>Share</b> → <b>Print</b>. Didn’t open? <a target="_blank" rel="noopener">Open it here instead</a>, then tap the <b>compass icon</b> at the bottom to switch to Safari.'
+    : 'Your PDF opens in your <b>browser</b>, where you can print it. Didn’t open? <a target="_blank" rel="noopener">Open it here instead</a>, then choose <b>Open in browser</b> (often in the ⋮ menu).';
+  p.querySelector("a").href=url; p.hidden=false;
+}
 async function preparePdf(){
   if(!embedded()) return;
+  $("apphint").hidden=true;
   const job=++pdfJob, a=$("dllink");
   $("dl").hidden=true; a.hidden=false;
   a.removeAttribute("href"); a.setAttribute("aria-disabled","true"); a.innerHTML='<span class="spin"></span>Preparing your PDF…';
@@ -830,7 +853,9 @@ async function preparePdf(){
   }catch(e){}
   if(job!==pdfJob) return; // a newer version of the page replaced this one
   if(!url) url=printLink(); // backup: rebuild the page in a new browser tab
-  a.href=url; a.removeAttribute("aria-disabled"); a.textContent="Download PDF";
+  const saved = url.startsWith("https://") && !url.includes("#print=");
+  a.href = saved ? systemBrowserLink(url) : url; a.removeAttribute("aria-disabled"); a.textContent="Download PDF";
+  showAppHint(saved ? url : "");
   if(pendingWin && !pendingWin.closed){ try{ pendingWin.location.href=url; }catch(e){} }
   pendingWin=null;
 }
