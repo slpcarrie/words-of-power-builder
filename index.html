@@ -818,7 +818,10 @@ const PDF_ENDPOINT = API_ENDPOINT.replace(/\/generate$/,"/pdf");
 // Embedded (the Hub website or the Mighty app): downloads are blocked and the app can't open PDFs
 // made on the fly. So as soon as a page is ready, the PDF is saved to a real web address in the
 // background, and the Download PDF button becomes a plain link to it: one tap opens it in their browser.
-const embedded = () => inFrame && !(window.claude && typeof window.claude.use==="function");
+// Phones/tablets count too: the Mighty app opens the whole tool in its own viewer (not a frame),
+// and that viewer can't print files made on the fly.
+const isMobileDevice = () => /iPad|iPhone|iPod|Android/i.test(navigator.userAgent) || (navigator.platform==="MacIntel" && navigator.maxTouchPoints>1);
+const embedded = () => (inFrame || isMobileDevice()) && !(window.claude && typeof window.claude.use==="function");
 let pdfJob=0, pendingWin=null;
 const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform==="MacIntel" && navigator.maxTouchPoints>1);
 const isAndroid = /Android/i.test(navigator.userAgent);
