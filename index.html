@@ -36,6 +36,7 @@ label.f{display:block;font-weight:700;margin:0 0 4px}
 textarea,input[type=text]{width:100%;font:16px/1.4 Nunito,sans-serif;padding:12px;border-radius:10px;border:1.5px solid var(--line);background:transparent;color:var(--ink)}
 textarea{min-height:92px;resize:vertical}
 textarea.short{min-height:88px}
+.privacy{margin:0 0 8px;font-size:13px;font-weight:700;color:var(--teal)}
 .opt-tag{font-weight:400;color:var(--soft)}
 textarea:focus,input:focus,button:focus-visible,.opt:focus-within{outline:3px solid var(--coral);outline-offset:2px}
 .styles{display:grid;gap:10px;margin:8px 0 18px}
@@ -276,6 +277,7 @@ button:disabled{opacity:.55;cursor:wait}
       <textarea id="skill" required placeholder="e.g., /k/ at the end of words, in phrases"></textarea>
       <label class="f" for="details" style="margin-top:16px">What else should we know? <span class="opt-tag">(optional)</span></label>
       <p class="help">Anything that helps us get it right. <span class="eg">(Examples: age or level, interests, etc.)</span></p>
+      <p class="privacy">For privacy, please don’t include names, birthdates, or other identifying information.</p>
       <textarea id="details" class="short" placeholder="e.g., 9th grader, reads at a 2nd grade level, wants longer social scenarios about texting friends"></textarea>
       <label class="f" style="margin-top:16px">Choose a style</label>
       <div class="styles">
@@ -360,6 +362,23 @@ const THEME = {
 };
 
 const $ = id => document.getElementById(id);
+// Privacy: strip identifying details people sometimes type, before anything is sent to the AI.
+// Names can't be caught perfectly, so the AI is also told never to repeat them.
+const MONTHS="(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:t(?:ember)?)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)";
+function scrub(t){
+  return String(t||"")
+    .replace(/[\w.+-]+@[\w-]+\.[\w.-]+/g,"[removed]")
+    .replace(/(?:\+?1[\s.-]?)?\(?\b\d{3}\)?[\s.-]\d{3}[\s.-]\d{4}\b/g,"[removed]")
+    .replace(new RegExp("\\b"+MONTHS+"\\.?\\s+\\d{1,2}(?:st|nd|rd|th)?(?:,?\\s+\\d{4})?\\b","g"),"[removed]")
+    .replace(/\b\d{1,2}[\/.-]\d{1,2}[\/.-]\d{2,4}\b/g,"[removed]")
+    .replace(/\b\d{4}-\d{1,2}-\d{1,2}\b/g,"[removed]")
+    .replace(/\b(?:DOB|D\.O\.B\.?|birth ?date|date of birth|birthday|born(?: on| in)?)\b[\s:]*(?:\[removed\]|[^,.;\n]*)(?:,?\s*\d{4})?/gi,"[removed]")
+    .replace(/\b\d{6,}\b/g,"[removed]")
+    .replace(/\b(?:[Hh]is|[Hh]er|[Tt]heir|[Mm]y|[Tt]he|[Ss]tudent'?s?|[Cc]lient'?s?|[Cc]hild'?s?|[Kk]id'?s?)\s+name\s+is\s+[A-Z][a-z'’-]+(?:\s+[A-Z][a-z'’-]+)?/g,"[name removed]")
+    .replace(/\b(?:[Nn]amed|[Nn]ame\s*:)\s*[A-Z][a-z'’-]+(?:\s+[A-Z][a-z'’-]+)?/g,"[name removed]")
+    .replace(/\b(?:[A-Z][a-z'’-]+\s+){1,3}(?:Elementary|Middle School|High School|Junior High|Academy|Primary School|Intermediate School)\b/g,"[school removed]");
+}
+
 const esc = s => String(s ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const pips = n => `<div class="dots">${"<i></i>".repeat(n)}</div>`;
 
@@ -579,6 +598,8 @@ Clinician's answer: """${a||"(no answer — use a typical, middle level)"}"""
 
 ${KINDS[kind].rule}
 
+PRIVACY (very important): if anything the clinician typed includes a real person's name, birthdate, school, address, phone number or any other identifying detail, never repeat it anywhere in your output (practice items, titles, "encouragement", "skill_label" or a picture "prompt"). Refer to "the student" or "your client" instead. Made-up names for characters in practice sentences and stories are fine. Text marked [removed] or [name removed] was taken out for privacy; just ignore it.
+
 GIVE THEM WHAT THEY ASKED FOR. If the clinician asked for a particular kind of material (a word list, longer social scenarios, a reading passage, structured questions, etc.), deliver exactly that, at the level they described. Don't fall back to a generic word-list-plus-sentences page unless that's what fits. Match difficulty to the age and level given: a high schooler working at a 2nd-grade level needs age-respectful topics with simple language; a typical teen needs rich, realistic, detailed material.
 
 Clinical rules (material must be accurate and ready to use with no edits):
@@ -638,7 +659,7 @@ const busy = (btn,on,label) => { btn.disabled=on; btn.innerHTML = on?`<span clas
 
 $("s1").addEventListener("submit",async e=>{
   e.preventDefault();
-  skill=$("skill").value.trim(); details=$("details").value.trim(); kind=(document.querySelector("input[name=kind]:checked")||{}).value||"best"; pcolor=(document.querySelector("input[name=pcolor]:checked")||{}).value||"line"; style=document.querySelector("input[name=sty]:checked").value;
+  skill=scrub($("skill").value.trim()); details=scrub($("details").value.trim()); kind=(document.querySelector("input[name=kind]:checked")||{}).value||"best"; pcolor=(document.querySelector("input[name=pcolor]:checked")||{}).value||"line"; style=document.querySelector("input[name=sty]:checked").value;
   if(!skill){ $("m1").textContent="Add a target skill first."; return; }
   $("m1").className="msg"; $("m1").textContent="";
   busy($("b1"),true,"Thinking…");
@@ -706,7 +727,7 @@ async function build(btnEl,msgEl,label,again){
   busy(btnEl,true,"Writing your page…"); msgEl.className="msg"; msgEl.textContent="";
   try{
     const avoid = again && lastPage ? (lastPage.sections||[]).flatMap(s=>(s.items||[]).map(i=>String(i.text||""))).slice(0,40) : null;
-    const d = parseJSON(await askAI(cPrompt(skill,style,question,$("ans").value.trim(),avoid)));
+    const d = parseJSON(await askAI(cPrompt(skill,style,question,scrub($("ans").value.trim()),avoid)));
     if(!Array.isArray(d.sections)||!d.sections.length) throw new Error("The page came back empty. Please try again.");
     if(!d.curriculum_id && lastPage) d.curriculum_id=lastPage.curriculum_id;
     if(d.sections.some(s=>s.type==="scene")){ busy(btnEl,true,"Drawing your picture…"); await drawScenes(d,msgEl,null); }
@@ -721,7 +742,7 @@ $("again").addEventListener("click",()=>{
   if(open){ $("edit").value=""; $("edit").focus(); }
 });
 function ePrompt(req){
-  return cPrompt(skill,style,question,$("ans").value.trim()) + `
+  return cPrompt(skill,style,question,scrub($("ans").value.trim())) + `
 
 EDIT REQUEST. Here is the current page as JSON:
 ${JSON.stringify(lastPage,noImg)}
@@ -732,7 +753,7 @@ Make that change. Keep everything else the same unless the change requires other
 }
 $("editbox").addEventListener("submit",async e=>{
   e.preventDefault();
-  const req=$("edit").value.trim(), m=$("m3");
+  const req=scrub($("edit").value.trim()), m=$("m3");
   if(!req){ m.className="msg err"; m.textContent="Tell it what to change first."; return; }
   if(!lastPage){ m.className="msg err"; m.textContent="Make a page first, then request an edit."; return; }
   busy($("b4"),true,"Updating…"); m.className="msg"; m.textContent="";
