@@ -65,6 +65,9 @@ button:disabled{opacity:.55;cursor:wait}
 .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.row>*{flex:1 1 140px}
 .msg{margin-top:12px;font-size:14px;color:var(--soft);min-height:1.4em}
 .msg.err{color:var(--coral)}
+.openpdf{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:10px 22px;margin:4px 0 6px;border-radius:10px;background:var(--teal);color:#fff;font:800 17px Nunito,sans-serif;text-decoration:none}
+.openpdf:hover,.openpdf:focus-visible{background:var(--coral)}
+.openhint{display:block;font-size:13.5px;color:var(--soft)}
 .lu-pop{display:flex;align-items:flex-end;gap:10px;margin-top:18px;padding:0 4px}
 .lu-pop[hidden]{display:none}
 .lu-pop img{flex:none;width:96px;height:auto;background:#fff;border-radius:14px;padding:6px;border:2px solid var(--line);transform-origin:50% 100%}
@@ -782,27 +785,28 @@ async function savePdf(m){
   }catch(err){ m.className="msg err"; m.textContent="The PDF didn't download"+(err&&err.message?": "+err.message:".")+" Try again."; }
   $("dl").disabled=false;
 }
+const PDF_ENDPOINT = API_ENDPOINT.replace(/\/generate$/,"/pdf");
 $("dl").addEventListener("click",async()=>{
   const m=$("m3");
   if(!current){ m.className="msg err"; m.textContent="Make a page first."; return; }
   const viaClaude = window.claude && typeof window.claude.use==="function";
   if(inFrame && !viaClaude){
-    // Embedded (e.g. in the Hub): downloads are blocked here. Open a new tab right away,
-    // build the PDF here (pictures included), then hand it to the new tab to show.
-    const href=printLink();
-    let w=null; try{ w=window.open(location.href.split("#")[0]+"#recv","_blank"); }catch(e){}
-    m.className="msg"; m.innerHTML='Your PDF is opening in a new tab. If nothing opened, <a target="_blank" rel="noopener">click here to open it</a>.';
-    m.querySelector("a").href=href;
-    if(!w) return;
+    // Embedded (the Hub website or the Mighty app): downloads are blocked and the app can't open
+    // PDFs made on the fly. So save the PDF to a real web address, then let them open it in their browser.
+    m.className="msg"; m.textContent="Getting your PDF ready…"; $("dl").disabled=true;
     try{
-      const {blob,canvases,filename}=await makePdf();
-      const pdf=await blob.arrayBuffer();
-      const images=canvases.map(c=>c.toDataURL("image/jpeg",0.9));
-      let sent=false;
-      const onMsg=ev=>{ if(ev.source===w && ev.data==="wop-ready" && !sent){ sent=true; w.postMessage({type:"wop-pdf",pdf,images,filename},"*"); window.removeEventListener("message",onMsg); } };
-      window.addEventListener("message",onMsg);
-      setTimeout(()=>window.removeEventListener("message",onMsg),60000);
-    }catch(err){ m.className="msg err"; m.textContent="The PDF couldn't be built. Please try again."; }
+      const {blob,filename}=await makePdf();
+      const r=await fetch(PDF_ENDPOINT+"?name="+encodeURIComponent(filename),{method:"POST",headers:{"content-type":"application/pdf"},body:blob});
+      let j={}; try{ j=await r.json(); }catch(e){}
+      if(!r.ok || typeof j.url!=="string" || !j.url.startsWith("https://")) throw new Error(j.error||"save failed");
+      m.innerHTML='<a class="openpdf" target="_blank" rel="noopener">Open your PDF</a><span class="openhint">It opens in your browser, where you can print it or save it.</span>';
+      m.querySelector("a").href=j.url;
+    }catch(err){
+      // Backup: rebuild the page in a new browser tab.
+      m.className="msg"; m.innerHTML='<a class="openpdf" target="_blank" rel="noopener">Open your PDF</a><span class="openhint">It opens in a new tab, where you can print it or save it.</span>';
+      m.querySelector("a").href=printLink();
+    }
+    $("dl").disabled=false;
     return;
   }
   savePdf(m);
